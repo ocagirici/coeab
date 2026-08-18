@@ -1,0 +1,221 @@
+# Cat Forge
+
+A procedural 2D cat generator: one seed in, an animated cat out. No sprite
+assets — every cat is drawn from a genome as flat shapes, so you get unlimited
+variety at ~15 KB of code, and you can still bake spritesheets when you want
+plain textures.
+
+MIT licensed. Use it, modify it, ship it, sell the game.
+
+---
+
+## What's in the box
+
+| File | What it is |
+| --- | --- |
+| `addons/cat_generator/cat_engine.gd` | The whole algorithm: genome → pose → shape list. Static functions, no scene tree. |
+| `addons/cat_generator/cat.gd` | `Cat`, a Node2D that draws and animates itself. |
+| `addons/cat_generator/cat_spritesheet.gd` | Bakes a cat to a PNG spritesheet or a `SpriteFrames`. |
+| `addons/cat_generator/demo/` | A runnable demo scene — a row of cats cycling every action. |
+| `addons/cat_generator/plugin.cfg` | Addon manifest, so it appears under Project Settings → Plugins. |
+| `web/cat_engine.js` | The same engine in JavaScript — an ES module, no dependencies. |
+
+## Install
+
+Copy the `addons/` folder into your project root, so the scripts land at
+`res://addons/cat_generator/`. That's it — `Cat`, `CatEngine` and
+`CatSpritesheet` register themselves through `class_name`, so they're available
+everywhere with no autoload and no build step.
+
+Optionally enable **Cat Forge** under Project Settings → Plugins; the plugin does
+nothing at runtime, it just gives the addon a home in the editor list.
+
+To see it working, open `res://addons/cat_generator/demo/cat_demo.tscn` and press
+Play: five random cats cycling through all thirteen actions, one mood each. Click
+a cat to reroll it.
+
+If you move the folder elsewhere, fix the `preload("res://addons/cat_generator/…")`
+paths at the top of `cat.gd`, `cat_spritesheet.gd` and the demo.
+
+## Quick start
+
+```gdscript
+var cat := Cat.new()
+cat.cat_seed = 20260812      # any 32-bit int; same seed = same cat, forever
+cat.pixel_scale = 2.0        # a standing cat is ~40 units tall
+cat.mood = "happy"
+cat.play("walk")
+add_child(cat)
+```
+
+Drive it from your own game state:
+
+```gdscript
+func _physics_process(_d):
+    var speed := velocity.length()
+    cat.facing_left = velocity.x < 0.0
+    if not is_on_floor():      cat.play("jump" if velocity.y < 0 else "fall")
+    elif speed > 120.0:        cat.play("run")
+    elif speed > 5.0:          cat.play("walk")
+    else:                      cat.play("idle")
+    cat.set_mood("afraid" if player_is_chasing else "calm")
+```
+
+`play()` only restarts the cycle when the action actually changes, so calling it
+every frame is fine.
+
+## Actions
+
+`idle · walk · run · jump · sleep · scratch · beg · sit · groom · petme · stretch · eat · fall`
+
+Each has a natural loop length in `CatEngine.DURATION` (seconds). `jump` and
+`fall` are one-shots that loop unless you stop them (`petme` is the arched-back
+"pet me now" cycle — a good idle to swap in when the player is nearby) — listen for
+`action_finished` if you want to hand control back:
+
+```gdscript
+cat.action_finished.connect(func(a): if a == "jump": cat.play("idle"))
+```
+
+To sync a walk cycle to real movement instead of a clock, set `progress`
+yourself and leave `playing = false`.
+
+## Moods
+
+`calm · happy · angry · afraid · alert · sleepy`
+
+Moods layer on top of whatever action is playing — they retarget the tail, ears,
+pupils, posture and fur:
+
+- **happy** — tail straight up with a quivering hook, ears forward, soft eyes
+- **angry** — fur puffed out, hackles raised, ears flat, pupils to slits, back arched, tail lashing
+- **afraid** — crouched low, puffed, tail curled under the body, pupils blown wide
+- **alert** — ears pricked, head up, tail up with a curved tip
+- **sleepy** — half-lidded eyes, head sinking, slow tail
+
+## Genome
+
+`Cat.get_genome()` returns a plain Dictionary you can serialise with
+`JSON.stringify()` or hand-edit:
+
+```
+base / dark / light / belly / accent   Color palette (derived from hsl_base)
+hsl_base [h, s, l]                     the source coat colour — edit, then refresh()
+pattern                                solid | tabby | tuxedo | calico | points | bicolor
+pattern_count, pattern_strength        stripe count and how strongly markings show
+eye { color, color2, hetero, shape, size, pupil }
+                                       shape: round | almond | wide; pupil 0..1 slit→saucer
+ear { shape, size, tuft, notch }       shape: pointed | rounded | tufted | folded
+head { shape, size, cheek }            shape: round | wedge | broad
+tail { type, length, fluff }           type: long | plume | kinked — silhouette only;
+                                       length is set entirely by `length`
+body { build, size, fur, legs }        build 0 = lithe, 1 = stocky; fur = coat length;
+                                       legs = leg-length multiplier (~0.86–1.14)
+whisker, collar { type, color }
+```
+
+After changing `hsl_base` or `pattern`, call `cat.refresh()` so the derived
+palette is rebuilt.
+
+Leg length is also a live property, separate from the genome value — tween it at
+runtime for a crouch, or turn a cat into a kitten:
+
+```gdscript
+cat.leg_length = 0.75                    # stubby
+create_tween().tween_property(cat, "leg_length", 1.0, 0.4)
+```
+
+The rig re-solves from it each frame, so paws stay planted at any length.
+
+Breeding two cats is just averaging or picking fields between two genomes —
+there's no hidden state.
+
+## Spritesheets
+
+Runtime drawing costs ~90 draw calls per cat. That's nothing for a handful of
+cats; for a crowd, bake:
+
+```gdscript
+var baker := CatSpritesheet.new()
+baker.cell = 96
+baker.frames = 8
+$AnimatedSprite2D.sprite_frames = await baker.bake_sprite_frames(20260812, "calm")
+# or
+await baker.bake_to_file(20260812, "calm", "res://art/cat_20260812.png")
+```
+
+The sheet is one row per action (in `CatEngine.ACTIONS` order) and `frames`
+columns. Note that mood is baked in — bake one sheet per mood you need, or bake
+only the moods that actually change silhouette (`calm`, `angry`, `afraid`).
+
+The web tool exports the same layout, plus a `.json` manifest with row indices,
+loop flags and durations.
+
+## How it works
+
+1. **Genome** — `make_genome(seed)` runs a xorshift32 PRNG through a fixed draw
+   order. Deterministic and identical in GDScript and JavaScript, so a seed you
+   like in the web tool is the same cat in your game.
+2. **Pose** — an action sets the torso, four legs, neck, tail chain and face
+   parameters for a normalised time `t` (0..1); the mood then edits that pose.
+3. **Shapes** — the pose is flattened into ~90 ellipses, polygons and polylines
+   in draw order. `draw_shapes()` just paints them; swap in your own renderer if
+   you'd rather emit `Line2D`/`Polygon2D` nodes or mesh data.
+
+Everything is in cat units: feet at `y = 0`, facing `+x`, a standing adult about
+44 tall and 58 wide. `pixel_scale` converts to pixels.
+
+**The limbs** are three-segment and anatomically ordered, because cats are
+digitigrade — they stand on their toes with a long, near-vertical
+metatarsus/metacarpus. Hind: hip → stifle (bends *forward*) → hock (bends
+*backward*) → paw; that hock is what gives the hind leg its zigzag. Front:
+shoulder → elbow (bends *backward*) → carpus → paw, and because the foreleg's
+bones are only ~10% longer than the drop it reads as a near-straight column.
+Bone lengths are constants derived from the standing anchor height, so a limb
+never stretches when its paw moves; `_ik()` solves hip→hock and the pastern is
+appended vertically under the paw.
+
+## Tweaking the look
+
+The art style is intentionally simple so it's easy to overrule. Useful edits, all
+in `cat_engine.gd`:
+
+- `_dims()` — global proportions (torso length, height, leg length, head size)
+- `build_shapes()` — draw order and every shape; delete the whisker block, add an
+  outline pass, change the eye construction
+- `_apply_action()` — timing and posing of each action
+- `_apply_mood()` — what each emotion does to the rig
+
+If you change the art, change `web/cat_engine.js` to match (or don't — the JS copy
+is only the preview tool; the GDScript file is the source of truth for your game).
+
+## The JavaScript copy
+
+`web/cat_engine.js` is a line-for-line twin of `cat_engine.gd` — same xorshift32
+PRNG, same draw order, same numbers — so a seed you like in the browser is the same
+cat in Godot. Use it if you want a web build, a level editor, or a cat picker on
+your game's website:
+
+```js
+import { makeGenome, drawCat, ACTIONS, MOODS } from "./cat_engine.js";
+
+const cat = makeGenome(20260812);
+const ctx = document.querySelector("canvas").getContext("2d");
+
+let t = 0;
+(function frame() {
+  t = (t + 1 / 60 / 2.6) % 1;             // 2.6s = idle's loop length
+  ctx.clearRect(0, 0, 400, 400);
+  drawCat(ctx, cat, "idle", "happy", t, 200, 340, 4, false);  // x, y, scale, flip
+  requestAnimationFrame(frame);
+})();
+```
+
+It also exports `buildShapes(genome, action, mood, t)` if you'd rather render the
+shape list yourself (SVG, WebGL, a different engine), and `refreshPalette(genome)`
+after you edit `hslBase` or `pattern`. Field names are camelCase there
+(`hslBase`, `patternCount`, `body.legs`) against GDScript's snake_case.
+
+## Licence
+
+MIT. See `LICENSE`.

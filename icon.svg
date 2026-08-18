@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <rect width="128" height="128" rx="20" fill="#14110f"/>
+  <!-- ears -->
+  <polygon points="30,62 36,22 62,48" fill="#d9832b"/>
+  <polygon points="98,62 92,22 66,48" fill="#d9832b"/>
+  <polygon points="36,58 39,34 54,50" fill="#e8a5a8"/>
+  <polygon points="92,58 89,34 74,50" fill="#e8a5a8"/>
+  <!-- head -->
+  <ellipse cx="64" cy="74" rx="38" ry="34" fill="#d9832b"/>
+  <!-- eyes -->
+  <ellipse cx="49" cy="70" rx="7" ry="8" fill="#5b8c3a"/>
+  <ellipse cx="79" cy="70" rx="7" ry="8" fill="#5b8c3a"/>
+  <ellipse cx="49" cy="70" rx="2.6" ry="7" fill="#141018"/>
+  <ellipse cx="79" cy="70" rx="2.6" ry="7" fill="#141018"/>
+  <!-- muzzle -->
+  <ellipse cx="64" cy="88" rx="12" ry="8" fill="#f0c48f"/>
+  <ellipse cx="64" cy="83" rx="3.6" ry="2.6" fill="#c9605f"/>
+  <path d="M64 86 L64 91 M64 91 Q58 96 54 92 M64 91 Q70 96 74 92" stroke="#6b3a1a" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <!-- whiskers -->
+  <path d="M52 88 L28 84 M52 92 L28 96 M76 88 L100 84 M76 92 L100 96" stroke="#f6efe4" stroke-width="1.6" stroke-linecap="round" opacity="0.7"/>
+</svg>
