@@ -162,10 +162,16 @@ function basePose(g, t) {
     ],
     tail: { ang: -Math.PI + 0.55, curl: -1.9, hook: 0, len: d.L * 0.4 * g.tail.length, kink: 0, quiver: 0 },
     ear: { rot: 0, flat: 0 },
-    eyeOpen: 1, pupilMul: 1, mouth: 0, tongue: 0,
+    eyeOpen: 1, eyeScale: 1, pupilMul: 1, mouth: 0, tongue: 0,
     puff: 0, hackle: 0, shadow: 1, tuckHead: 0, curl: 0, arch: 0,
   };
   return P;
+}
+
+/* Moods may widen eyes the action left open, but never re-open eyes the action
+   shut (sleep, groom, a blink, the squint mid-stretch) — a sleeping cat stays asleep. */
+function widenEyes(P, amt) {
+  if (P.eyeOpen >= 0.5) P.eyeOpen = Math.max(P.eyeOpen, amt);
 }
 
 function applyAction(P, g, action, t) {
@@ -384,7 +390,7 @@ function applyMood(P, g, mood, t, action) {
       P.ear.flat = 1; P.ear.rot = -0.55;
       P.pupilMul *= 0.22;
       P.mouth = Math.max(P.mouth, 0.6);
-      P.eyeOpen = Math.max(P.eyeOpen, 0.9);
+      widenEyes(P, 0.9);
       if (grounded) {
         P.torso.ang -= 0.08;
         P.torso.y -= d.H * 0.12;
@@ -396,7 +402,8 @@ function applyMood(P, g, mood, t, action) {
       P.puff = 0.75; P.hackle = 0.5;
       P.ear.flat = 1; P.ear.rot = -0.7;
       P.pupilMul *= 1.85;
-      P.eyeOpen = Math.max(P.eyeOpen, 1);
+      P.eyeScale *= 1.25;   // saucer eyes
+      widenEyes(P, 1);
       if (grounded) {
         P.torso.y += d.leg * 0.34;
         P.torso.ang += 0.05;
@@ -409,7 +416,7 @@ function applyMood(P, g, mood, t, action) {
     case "alert":
       P.ear.rot = 0.3;
       P.pupilMul *= 1.3;
-      P.eyeOpen = Math.max(P.eyeOpen, 1);
+      widenEyes(P, 1);
       if (grounded && P.curl < 1) {
         P.neck.ang -= 0.22;
         P.tail.ang = -Math.PI + 0.72;
@@ -515,10 +522,29 @@ function tailPoints(x, y, ang, curl, len, type, quiver, hook) {
   return pts;
 }
 
-export function pose(g, action, mood, t) {
+/* Runtime face controls, applied after action and mood so they always win.
+   Multipliers stack on whatever the mood did; the rest replace the value:
+     { eyeScale, pupilScale,                       // multiply
+       eyeOpen, mouth, tongue, earRot, earFlat, puff, hackle, headTilt }  // set */
+function applyOverrides(P, o) {
+  if (!o) return;
+  if (o.eyeScale !== undefined) P.eyeScale *= o.eyeScale;
+  if (o.pupilScale !== undefined) P.pupilMul *= o.pupilScale;
+  if (o.eyeOpen !== undefined) P.eyeOpen = o.eyeOpen;
+  if (o.mouth !== undefined) P.mouth = o.mouth;
+  if (o.tongue !== undefined) P.tongue = o.tongue;
+  if (o.earRot !== undefined) P.ear.rot = o.earRot;
+  if (o.earFlat !== undefined) P.ear.flat = o.earFlat;
+  if (o.puff !== undefined) P.puff = o.puff;
+  if (o.hackle !== undefined) P.hackle = o.hackle;
+  if (o.headTilt !== undefined) P.headTilt = o.headTilt;
+}
+
+export function pose(g, action, mood, t, overrides) {
   const P = basePose(g, t);
   applyAction(P, g, action, t);
   applyMood(P, g, mood, t, action);
+  applyOverrides(P, overrides);
   return resolve(P, g);
 }
 
@@ -648,9 +674,12 @@ function earPoly(P, g, side) {
 function eyeShapes(P, g, side, out) {
   const open = clamp(P.eyeOpen, 0, 1);
   const r = P.head.r;
-  const u = side > 0 ? 0.42 : -0.3, v = -0.06;
+  // eyeScale is the runtime "saucer eyes" knob (mood + overrides). Bigger eyes
+  // drift apart a little so the two never merge; the cap keeps them on the head.
+  const scl = clamp(P.eyeScale, 0.4, 2.5), spread = (scl - 1) * 0.07;
+  const u = side > 0 ? 0.42 + spread : -0.3 - spread, v = -0.06;
   const c = P.hp(u, v);
-  const es = g.eye.size * r * 0.25;
+  const es = Math.min(g.eye.size * r * 0.25 * scl, r * 0.4);
   const shape = EYE_SHAPES[g.eye.shape];
   let rx = es * (shape === "almond" ? 1.35 : shape === "wide" ? 1.05 : 1.0);
   let ry = es * (shape === "almond" ? 0.72 : shape === "wide" ? 1.2 : 1.0);
@@ -669,8 +698,8 @@ function eyeShapes(P, g, side, out) {
   if (open < 0.85) out.push(line([c[0] - rx, c[1] - ry * open, c[0] + rx, c[1] - ry * open * 0.82], Math.max(1, es * 0.24), hex(g.dark), 0.8));
 }
 
-export function buildShapes(g, action, mood, t) {
-  const P = pose(g, action, mood, t);
+export function buildShapes(g, action, mood, t, overrides) {
+  const P = pose(g, action, mood, t, overrides);
   const s = [];
   const base = hex(g.base), dark = hex(g.dark), light = hex(g.light), belly = hex(g.belly), accent = hex(g.accent);
   const farRGB = mixc(g.base, [18, 16, 24], 0.42), farC = hex(farRGB);
@@ -1036,11 +1065,11 @@ export function drawShapes(ctx, shapes) {
 }
 
 /* Draw a cat into ctx at (x,y) baseline, `scale` px per cat unit. */
-export function drawCat(ctx, g, action, mood, t, x, y, scale, flip) {
+export function drawCat(ctx, g, action, mood, t, x, y, scale, flip, overrides) {
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(flip ? -scale : scale, scale);
-  drawShapes(ctx, buildShapes(g, action, mood, t));
+  drawShapes(ctx, buildShapes(g, action, mood, t, overrides));
   ctx.restore();
 }
 

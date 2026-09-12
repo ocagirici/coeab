@@ -186,7 +186,7 @@ static func _base_pose(g: Dictionary, t: float) -> Dictionary:
 		],
 		"tail": {"ang": -PI + 0.55, "curl": -1.9, "hook": 0.0, "len": d["L"] * 0.4 * g["tail"]["length"], "quiver": 0.0},
 		"ear_rot": 0.0, "ear_flat": 0.0,
-		"eye_open": 1.0, "pupil_mul": 1.0, "mouth": 0.0, "tongue": 0.0,
+		"eye_open": 1.0, "eye_scale": 1.0, "pupil_mul": 1.0, "mouth": 0.0, "tongue": 0.0,
 		"puff": 0.0, "hackle": 0.0, "shadow": 1.0, "tuck_head": false, "curl": 0.0, "arch": 0.0,
 	}
 
@@ -392,6 +392,12 @@ static func _apply_action(P: Dictionary, g: Dictionary, action: String, t: float
 			P["eye_open"] = 0.1 if fposmod(t * 0.6 + 0.17, 1.0) < 0.045 else 1.0
 			P["ear_rot"] = 0.22 if fposmod(t * 0.37, 1.0) < 0.06 else 0.0
 
+## Moods may widen eyes the action left open, but never re-open eyes the action
+## shut (sleep, groom, a blink, the squint mid-stretch) — a sleeping cat stays asleep.
+static func _widen_eyes(P: Dictionary, amt: float) -> void:
+	if P["eye_open"] >= 0.5:
+		P["eye_open"] = maxf(P["eye_open"], amt)
+
 static func _apply_mood(P: Dictionary, g: Dictionary, mood: String, t: float, action: String) -> void:
 	var d: Dictionary = P["d"]
 	var torso: Dictionary = P["torso"]
@@ -411,7 +417,7 @@ static func _apply_mood(P: Dictionary, g: Dictionary, mood: String, t: float, ac
 			P["ear_flat"] = 1.0; P["ear_rot"] = -0.55
 			P["pupil_mul"] = P["pupil_mul"] * 0.22
 			P["mouth"] = maxf(P["mouth"], 0.6)
-			P["eye_open"] = maxf(P["eye_open"], 0.9)
+			_widen_eyes(P, 0.9)
 			if grounded:
 				torso["ang"] -= 0.08
 				torso["y"] -= d["H"] * 0.12
@@ -421,7 +427,8 @@ static func _apply_mood(P: Dictionary, g: Dictionary, mood: String, t: float, ac
 			P["puff"] = 0.75; P["hackle"] = 0.5
 			P["ear_flat"] = 1.0; P["ear_rot"] = -0.7
 			P["pupil_mul"] = P["pupil_mul"] * 1.85
-			P["eye_open"] = maxf(P["eye_open"], 1.0)
+			P["eye_scale"] = P["eye_scale"] * 1.25   # saucer eyes
+			_widen_eyes(P, 1.0)
 			if grounded:
 				torso["y"] += d["leg"] * 0.34
 				torso["ang"] += 0.05
@@ -435,7 +442,7 @@ static func _apply_mood(P: Dictionary, g: Dictionary, mood: String, t: float, ac
 		"alert":
 			P["ear_rot"] = 0.3
 			P["pupil_mul"] = P["pupil_mul"] * 1.3
-			P["eye_open"] = maxf(P["eye_open"], 1.0)
+			_widen_eyes(P, 1.0)
 			if grounded and P["curl"] < 1.0:
 				P["neck_ang"] -= 0.22
 				P["tail"]["ang"] = -PI + 0.72
@@ -503,10 +510,31 @@ static func _tail_points(origin: Vector2, ang: float, curl: float, length: float
 		pts.push_back(p)
 	return pts
 
-static func pose(g: Dictionary, action: String, mood: String, t: float) -> Dictionary:
+## Keys a caller may pass in `overrides` to pose()/build_shapes(). Applied after
+## action and mood, so they always win. Multipliers stack on whatever the mood
+## did; the rest replace the value outright.
+const OVERRIDE_MULTIPLY := ["eye_scale", "pupil_scale"]
+const OVERRIDE_SET := ["eye_open", "mouth", "tongue", "ear_rot", "ear_flat", "puff", "hackle", "head_tilt"]
+
+static func _apply_overrides(P: Dictionary, o: Dictionary) -> void:
+	if o.is_empty():
+		return
+	if o.has("eye_scale"):
+		P["eye_scale"] = P["eye_scale"] * float(o["eye_scale"])
+	if o.has("pupil_scale"):
+		P["pupil_mul"] = P["pupil_mul"] * float(o["pupil_scale"])
+	for k in OVERRIDE_SET:
+		if o.has(k):
+			P[k] = float(o[k])
+
+## `overrides` (optional) is a Dictionary of runtime face controls — see
+## OVERRIDE_MULTIPLY / OVERRIDE_SET. Use it for things the game decides moment
+## to moment: saucer eyes on a spooked cat, forced blinks, a specific mouth.
+static func pose(g: Dictionary, action: String, mood: String, t: float, overrides: Dictionary = {}) -> Dictionary:
 	var P := _base_pose(g, t)
 	_apply_action(P, g, action, t)
 	_apply_mood(P, g, mood, t, action)
+	_apply_overrides(P, overrides)
 	# resolve
 	var T: Dictionary = P["torso"]
 	var nb := tp(P, 0.7, -0.42)
@@ -705,8 +733,12 @@ static func _eye(P: Dictionary, g: Dictionary, side: float, out: Array) -> void:
 	var eye: Dictionary = g["eye"]
 	var open: float = clampf(P["eye_open"], 0.0, 1.0)
 	var r: float = P["head_r"]
-	var c := hp(P, 0.42 if side > 0.0 else -0.3, -0.06)
-	var es: float = eye["size"] * r * 0.25
+	# eye_scale is the runtime "saucer eyes" knob (mood + overrides). Bigger eyes
+	# drift apart a little so the two never merge; the cap keeps them on the head.
+	var scl: float = clampf(P["eye_scale"], 0.4, 2.5)
+	var spread := (scl - 1.0) * 0.07
+	var c := hp(P, (0.42 + spread) if side > 0.0 else (-0.3 - spread), -0.06)
+	var es: float = minf(eye["size"] * r * 0.25 * scl, r * 0.4)
 	var shape: String = EYE_SHAPES[eye["shape"]]
 	var rx := es * (1.35 if shape == "almond" else (1.05 if shape == "wide" else 1.0))
 	var ry := es * (0.72 if shape == "almond" else (1.2 if shape == "wide" else 1.0))
@@ -751,8 +783,8 @@ static func _push_leg(s: Array, P: Dictionary, g: Dictionary, l: Dictionary, col
 		s.push_back(_e(paw.x, paw.y, pr * 1.5, pr, 0.0, sc))
 
 ## The whole cat as a draw-ordered Array of shape Dictionaries.
-static func build_shapes(g: Dictionary, action: String, mood: String, t: float) -> Array:
-	var P := pose(g, action, mood, t)
+static func build_shapes(g: Dictionary, action: String, mood: String, t: float, overrides: Dictionary = {}) -> Array:
+	var P := pose(g, action, mood, t, overrides)
 	var s: Array = []
 	var base: Color = g["base"]
 	var dark: Color = g["dark"]

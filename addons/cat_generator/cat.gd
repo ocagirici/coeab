@@ -63,6 +63,37 @@ var mood: String = "calm":
 @export var speed_scale: float = 1.0
 @export var playing: bool = true
 
+## Runtime face controls, layered on top of action and mood (they always win).
+## All tweenable: `create_tween().tween_property(cat, "eye_scale", 1.8, 0.1)`.
+@export_group("Face overrides")
+## Whole-eye size multiplier — 1.0 = the genome's own size, ~1.6+ for saucer eyes.
+@export_range(0.4, 2.5, 0.01) var eye_scale: float = 1.0:
+	set(value):
+		eye_scale = value
+		queue_redraw()
+## Pupil width multiplier on top of the mood's — >1 dilates, <1 goes to slits.
+@export_range(0.2, 3.0, 0.01) var pupil_scale: float = 1.0:
+	set(value):
+		pupil_scale = value
+		queue_redraw()
+## -1 leaves the lids to the action/mood; 0..1 forces them (0 = shut).
+@export_range(-1.0, 1.0, 0.01) var eye_open: float = -1.0:
+	set(value):
+		eye_open = value
+		queue_redraw()
+## -1 leaves the mouth to the action/mood; 0..1 forces it.
+@export_range(-1.0, 1.0, 0.01) var mouth_open: float = -1.0:
+	set(value):
+		mouth_open = value
+		queue_redraw()
+## Anything else from CatEngine.OVERRIDE_SET / OVERRIDE_MULTIPLY (ear_rot, ear_flat,
+## puff, hackle, head_tilt, tongue…), merged under the properties above.
+var extra_overrides: Dictionary = {}:
+	set(value):
+		extra_overrides = value
+		queue_redraw()
+@export_group("")
+
 var _genome: Dictionary = {}
 var _base_legs: float = 1.0
 var _t: float = 0.0
@@ -88,8 +119,21 @@ func _draw() -> void:
 		_genome = Engine_.make_genome(cat_seed)
 	var sx := -pixel_scale if facing_left else pixel_scale
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(sx, pixel_scale))
-	Engine_.draw_shapes(self, Engine_.build_shapes(_genome, action, mood, _t))
+	Engine_.draw_shapes(self, Engine_.build_shapes(_genome, action, mood, _t, _overrides()))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+## The face-override Dictionary handed to the engine each frame.
+func _overrides() -> Dictionary:
+	var o := extra_overrides.duplicate()
+	if eye_scale != 1.0:
+		o["eye_scale"] = eye_scale
+	if pupil_scale != 1.0:
+		o["pupil_scale"] = pupil_scale
+	if eye_open >= 0.0:
+		o["eye_open"] = eye_open
+	if mouth_open >= 0.0:
+		o["mouth"] = mouth_open
+	return o
 
 # ------------------------------------------------------------------- api ----
 
