@@ -1,5 +1,7 @@
 # Cat Forge
 
+The cat engine, art and game systems behind **The Cats of East and Bool**.
+
 A procedural 2D cat generator: one seed in, an animated cat out. No sprite
 assets — every cat is drawn from a genome as flat shapes, so you get unlimited
 variety at ~15 KB of code, and you can still bake spritesheets when you want
@@ -184,7 +186,7 @@ so `tools/sim_test.gd` runs it headless:
 godot --path . --headless -s res://tools/sim_test.gd
 ```
 
-**Loop.** Two rescuers, Mira and Teo, bring cats home from the ruins (Rescue),
+**Loop.** The two protagonists, East and Bool, bring cats home from the ruins (Rescue),
 gather scrap (Scavenge), dig out and build rooms, and pet the cats (Care). Scrap
 buys items into rooms and pays for rooms. Every morning happy cats bring in a
 little scrap of community support. The score that matters is happiness.

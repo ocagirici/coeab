@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Cat Forge prop. 4 px = 1 cat unit. Ground line at y = 300; 12 px of shadow room below it.
-     Rescuer Teo: ginger work jacket, cap, beard, tool belt. Faces +x like the cats. -->
+     Bool: ginger work jacket, cap, beard, tool belt. Faces +x like the cats. -->
 <svg xmlns="http://www.w3.org/2000/svg" width="120" height="312" viewBox="0 0 120 312">
   <ellipse cx="60" cy="295" rx="46" ry="10" fill="#000000" fill-opacity="0.2"/>
   <path d="M 42 196 L 58 196 L 60 288 L 42 288 Z" fill="#6c5c4b"/>

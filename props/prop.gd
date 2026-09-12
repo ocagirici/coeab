@@ -35,8 +35,8 @@ const BUILDING_KINDS := [
 	"shelter", "house_ruined", "house", "shop_ruined", "shop", "barn_ruined", "barn",
 	"flats_ruined", "flats", "car_wrecked", "rubble",
 ]
-## The two rescuers.
-const PEOPLE_KINDS := ["person_mira", "person_teo"]
+## The two protagonists, East and Bool.
+const PEOPLE_KINDS := ["person_east", "person_bool"]
 ## Every SVG in res://art/props/.
 const KINDS := HOME_KINDS + BUILD_KINDS + BUILDING_KINDS + PEOPLE_KINDS
 const RUINED_SUFFIX := "_ruined"

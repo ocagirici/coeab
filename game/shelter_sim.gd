@@ -15,7 +15,7 @@ signal event(kind: String, data: Dictionary)
 const GRID_W := 5
 const GRID_H := 4
 const ENTRANCE := Vector2i(2, 0)
-const PERSON_NAMES := ["Mira", "Teo"]
+const PERSON_NAMES := ["East", "Bool"]
 const START_SCRAP := 90
 const RESCUE_HOURS := 4.0
 const SCAVENGE_HOURS := 4.0

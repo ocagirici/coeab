@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c18uivqhlemf"
-path="res://.godot/imported/person_mira.svg-2e8ee67048db413b00bdd8bbf0af0097.ctex"
+uid="uid://den1awky863ih"
+path="res://.godot/imported/person_bool.svg-a3b484c6c44da98a280707a9abea8007.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/props/person_mira.svg"
-dest_files=["res://.godot/imported/person_mira.svg-2e8ee67048db413b00bdd8bbf0af0097.ctex"]
+source_file="res://art/props/person_bool.svg"
+dest_files=["res://.godot/imported/person_bool.svg-a3b484c6c44da98a280707a9abea8007.ctex"]
 
 [params]
 

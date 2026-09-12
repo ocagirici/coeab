@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d2roy83x0lifn"
-path="res://.godot/imported/person_teo.svg-19e80b9d139bb16d51f875f7dd895ee7.ctex"
+uid="uid://bl6sf2cn7a52h"
+path="res://.godot/imported/person_east.svg-6cb91d84fdebd97fe309f9054aba39bb.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/props/person_teo.svg"
-dest_files=["res://.godot/imported/person_teo.svg-19e80b9d139bb16d51f875f7dd895ee7.ctex"]
+source_file="res://art/props/person_east.svg"
+dest_files=["res://.godot/imported/person_east.svg-6cb91d84fdebd97fe309f9054aba39bb.ctex"]
 
 [params]
 

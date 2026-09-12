@@ -63,7 +63,7 @@ func _ready() -> void:
 		_room_labels.append(lab)
 	for p in sim.people:
 		var node := Prop.new()
-		node.kind = "person_mira" if p.id == 0 else "person_teo"
+		node.kind = "person_east" if p.id == 0 else "person_bool"
 		node.pixel_scale = PIXEL_SCALE * 0.72     # people at Fallout Shelter proportions
 		node.flip_h = true
 		_actors_layer.add_child(node)

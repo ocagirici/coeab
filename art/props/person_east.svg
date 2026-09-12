@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Cat Forge prop. 4 px = 1 cat unit. Ground line at y = 292; 12 px of shadow room below it.
-     Rescuer Mira: teal jacket, red scarf, dark hair in a bun, backpack. Faces +x like the cats. -->
+     East: teal jacket, red scarf, dark hair in a bun, backpack. Faces +x like the cats. -->
 <svg xmlns="http://www.w3.org/2000/svg" width="120" height="304" viewBox="0 0 120 304">
   <ellipse cx="60" cy="287" rx="44" ry="10" fill="#000000" fill-opacity="0.2"/>
   <path d="M 22 118 L 42 112 L 44 200 L 24 204 Z" fill="#755d3d"/>
