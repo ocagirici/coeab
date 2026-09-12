@@ -93,6 +93,29 @@ pupils, posture and fur:
 - **alert** — ears pricked, head up, tail up with a curved tip
 - **sleepy** — half-lidded eyes, head sinking, slow tail
 
+Moods can widen eyes an action left open, but never re-open eyes the action shut —
+a sleeping or grooming cat stays that way whatever its mood.
+
+## Face overrides
+
+For moment-to-moment control the game decides itself — saucer eyes on a spooked
+cat, zoomies, a forced blink — `Cat` exposes tweenable properties layered on top of
+action and mood (they always win):
+
+```gdscript
+cat.eye_scale = 1.8            # whole-eye size, 1.0 = genome; ~1.6+ reads as saucer eyes
+cat.pupil_scale = 2.0          # dilate (>1) or slit (<1) on top of the mood
+cat.eye_open = 0.0             # 0..1 forces the lids; -1 hands them back to action/mood
+cat.mouth_open = 0.6           # same, for the mouth
+create_tween().tween_property(cat, "eye_scale", 1.0, 0.25)
+```
+
+Anything else in `CatEngine.OVERRIDE_SET` (`ear_rot`, `ear_flat`, `puff`, `hackle`,
+`head_tilt`, `tongue`) goes through `cat.extra_overrides = {...}`. If you drive the
+engine directly, the same Dictionary is the optional last argument of
+`CatEngine.pose()` / `build_shapes()` (camelCase keys in JS: `eyeScale`,
+`pupilScale`, `eyeOpen`, …).
+
 ## Genome
 
 `Cat.get_genome()` returns a plain Dictionary you can serialise with
@@ -150,6 +173,102 @@ only the moods that actually change silhouette (`calm`, `angry`, `afraid`).
 
 The web tool exports the same layout, plus a `.json` manifest with row indices,
 loop flags and durations.
+
+## The game
+
+`res://game/game.tscn` (the main scene) is the playable shelter: press Play.
+The world model is `ShelterSim` in `res://game/shelter_sim.gd` — no scene tree,
+so `tools/sim_test.gd` runs it headless:
+
+```
+godot --path . --headless -s res://tools/sim_test.gd
+```
+
+**Loop.** Two rescuers, Mira and Teo, bring cats home from the ruins (Rescue),
+gather scrap (Scavenge), dig out and build rooms, and pet the cats (Care). Scrap
+buys items into rooms and pays for rooms. Every morning happy cats bring in a
+little scrap of community support. The score that matters is happiness.
+
+**Cat needs.** Food and water are lethal: at zero, health drains and the cat
+dies in a couple of days. Sleep, scratching, play, affection, litter, warmth and
+safety only feed mood; a cat whose mood stays low for half a day becomes
+depressed (it stops playing, eats less, slowly loses health) and recovers once
+things improve. Cats pick the most pressing need that something in the shelter
+can actually serve.
+
+**Items and tiers.** Every item serves needs by an amount (`Catalog.ITEMS`).
+Comfy items give 1.6x and luxury 2.4x, at 2.5x and 6x the price; both need a
+workshop, luxury also six rescued cats. Rooms add a bonus to matching needs
+(`Catalog.ROOMS`): a scratching post in the lounge does more than one in the
+corridor.
+
+**Discovery.** Each cat secretly loves two things, hates one and fears one —
+items, or events like storms, the dark, crowds, building noise, being petted or
+carried. Whenever the cat experiences the thing there is a chance the reaction is
+understood and shown on its card; while a rescuer is Observing it, every reaction
+is understood. Loved things lift mood, hated ones sink it, feared ones scare the
+cat into hiding.
+
+**Rescuers' needs.** Food, sleep, energy and morale. Low needs make them slower,
+never dead; they eat and sleep on their own when idle, and pet lonely cats.
+
+Keys: space pauses, 1 / 2 / 3 set the speed, R sends a free rescuer out.
+
+## World props
+
+`res://art/props/` holds a set of plain SVGs drawn in the same flat, no-outline
+style as the cats. Each is authored at **4 px per cat unit** with the ground line
+12 px above the bottom edge (that strip is shadow room), so a `Prop` node
+(`res://props/prop.gd`) puts its origin on the ground line exactly like `Cat` does:
+
+| Group | Kinds |
+| --- | --- |
+| `Prop.HOME_KINDS` | bed · box · post · plant · bowl · yarn · fish · mouse |
+| `Prop.BUILD_KINDS` | tent · frame · fence · workbench · sawhorse · anvil · campfire · logs · planks · stones · bricks · barrel · crate · wheelbarrow · signpost · toolbox · bucket |
+| `Prop.BUILDING_KINDS` | shelter · house_ruined / house · shop_ruined / shop · barn_ruined / barn · flats_ruined / flats · car_wrecked · rubble |
+
+`frame` is a wall under construction (timber frame, half planked, ladder), the
+natural "being built" stage before a finished building. Buildings are the places
+cats hide after the disaster: each comes wrecked (`*_ruined`) and repaired on the
+same footprint, so `prop.repair()` / `prop.ruin()` swap them in place —
+`shelter` is the rescuers' base and only exists repaired. Building doors are ~50
+units tall, so a house is about two cats high.
+
+```gdscript
+var bowl := Prop.new()
+bowl.kind = "bowl"            # res://art/props/bowl.svg
+bowl.pixel_scale = 2.2        # same value as your cats
+bowl.position = cat.position + Vector2(90, 0)
+add_child(bowl)
+
+bowl.blueprint = true         # translucent blue ghost for build-mode placement
+```
+
+Put cats and props under one parent with **Y Sort** enabled and they overlap
+correctly. `res://props/prop_gallery.tscn` shows every prop with its name — run
+it as the current scene (F6) and scroll with the wheel or arrow keys.
+`res://props/street_demo.tscn` is a wrecked street with cats hiding around the
+buildings; press **R** to rebuild everything and again to wreck it.
+`res://props/shelter_demo.tscn` stacks the room tiles into a cutaway base.
+
+## Rooms
+
+`res://art/rooms/` holds cutaway room tiles in the Fallout Shelter style,
+generated by `tools/make_rooms.py` from a shared frame plus the prop drawings,
+so furniture stays at cat scale. A cell is 128 x 80 cat units (512 x 320 px);
+`workshop` is two cells wide, `rock` is unexcavated earth and `construction` a
+dug-out shell. `Room` (`res://props/room.gd`) snaps a tile to a grid cell and
+`floor_position(u)` gives a point on its floor for a cat to stand on.
+
+To add a prop, draw it in Inkscape at that scale (fills only, a 20 % black
+ground-shadow ellipse, colours from the coat palette), save as Plain SVG into
+`res://art/props/`, add the name to `Prop.KINDS`, and use it as `kind`.
+
+`tools/shot.gd` renders a scene (the demo by default) to a PNG from the command line:
+
+```
+godot --path . -s res://tools/shot.gd -- C:/somewhere/shot.png [res://props/street_demo.tscn] [repaired]
+```
 
 ## How it works
 
