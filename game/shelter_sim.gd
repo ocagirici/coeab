@@ -161,7 +161,7 @@ func _relayout(room_idx: int) -> void:
 
 # ------------------------------------------------------------------ build ----
 ## Start digging out a rock cell. Needs an idle rescuer.
-func dig(cell: Vector2i) -> String:
+func dig(cell: Vector2i, person_idx := -1) -> String:
 	var i := room_at(cell)
 	if i < 0 or rooms[i]["kind"] != "rock":
 		return "not rock"
@@ -169,9 +169,9 @@ func dig(cell: Vector2i) -> String:
 		return "too close to the surface"
 	if scrap < Catalog.DIG_COST:
 		return "need %d scrap" % Catalog.DIG_COST
-	var p := _idle_person()
+	var p := _pick_person(person_idx)
 	if p == null:
-		return "both rescuers are busy"
+		return "both rescuers are busy" if person_idx < 0 else "%s is busy" % people[person_idx].person_name
 	scrap -= Catalog.DIG_COST
 	rooms[i]["target"] = "construction"
 	_start_job(p, {"kind": "build", "hours_left": Catalog.DIG_HOURS, "hours_total": Catalog.DIG_HOURS, "room": i, "text": "digging"})
@@ -179,7 +179,7 @@ func dig(cell: Vector2i) -> String:
 	return ""
 
 ## Turn a construction shell (or a rock cell next to one, for two-cell rooms) into a room.
-func build_room(cell: Vector2i, kind: String) -> String:
+func build_room(cell: Vector2i, kind: String, person_idx := -1) -> String:
 	if not Catalog.ROOMS.has(kind):
 		return "no such room"
 	var why := room_locked(kind)
@@ -196,9 +196,9 @@ func build_room(cell: Vector2i, kind: String) -> String:
 	var cost: int = Catalog.ROOMS[kind]["cost"]
 	if scrap < cost:
 		return "need %d scrap" % cost
-	var p := _idle_person()
+	var p := _pick_person(person_idx)
 	if p == null:
-		return "both rescuers are busy"
+		return "both rescuers are busy" if person_idx < 0 else "%s is busy" % people[person_idx].person_name
 	scrap -= cost
 	rooms[i]["target"] = kind
 	var hours: float = Catalog.ROOMS[kind]["hours"]
@@ -223,6 +223,29 @@ func _finish_build(i: int) -> void:
 		p.cheer(4.0)
 
 # --------------------------------------------------------------- rescuers ----
+## A specific rescuer if asked for (and free), otherwise whoever is free.
+func _pick_person(person_idx: int) -> PersonSim:
+	if person_idx >= 0 and person_idx < people.size():
+		return people[person_idx] if people[person_idx].idle() else null
+	return _idle_person()
+
+## Walk a rescuer to a room and wait there. Right-click in the game.
+func send_to(person_idx: int, room_idx: int) -> String:
+	if person_idx < 0 or person_idx >= people.size():
+		return "select East or Bool first"
+	var p := people[person_idx]
+	if not p.idle():
+		return "%s is busy" % p.person_name
+	if room_idx < 0 or not habitable(room_idx):
+		return "nowhere to stand there"
+	var ca: Vector2i = rooms[p.room]["cell"] if p.room >= 0 else ENTRANCE
+	var cb: Vector2i = rooms[room_idx]["cell"]
+	var t := 0.1 + 0.15 * (absi(ca.x - cb.x) + absi(ca.y - cb.y))
+	p.room = room_idx
+	p.u = p.home_u
+	_start_job(p, {"kind": "go", "hours_left": t, "hours_total": t, "text": "walking"})
+	return ""
+
 func _idle_person() -> PersonSim:
 	for p in people:
 		if p.idle():
@@ -352,7 +375,7 @@ func _finish_job(p: PersonSim) -> void:
 					_experience(c, "petting")
 					n += 1
 			_say("log", "%s spent an hour with %d cat%s." % [p.person_name, n, "" if n == 1 else "s"])
-		"observe":
+		"observe", "go":
 			pass
 		"pet":
 			var c := cat_by_id(job["cat"])

@@ -13,7 +13,7 @@ var home_u := 0.8
 var u := 0.8
 
 const JOB_ENERGY := {           # energy spent per hour on the job
-	"rescue": 8.0, "scavenge": 7.0, "build": 8.0, "care": 3.0, "observe": 1.0, "pet": 1.0, "eat": 0.0, "sleep": 0.0,
+	"rescue": 8.0, "scavenge": 7.0, "build": 8.0, "care": 3.0, "observe": 1.0, "pet": 1.0, "go": 2.0, "eat": 0.0, "sleep": 0.0,
 }
 
 func _init(new_id: int, name_value: String) -> void:
@@ -52,4 +52,4 @@ func cheer(amount: float) -> void:
 func status() -> String:
 	if idle():
 		return "idle"
-	return "%s (%dh left)" % [job["kind"], ceili(job["hours_left"])]
+	return "%s (%dh left)" % [job.get("text", job["kind"]), ceili(job["hours_left"])]

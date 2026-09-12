@@ -1,8 +1,12 @@
 extends Node2D
 ## The playable shelter: ShelterSim drawn as a cutaway, with panels to rescue,
-## scavenge, buy, build, care and observe. Click a room or a cat to select it.
+## scavenge, buy, build, care and observe.
 ##
-## Keys: space pauses, 1 / 2 / 3 set the speed, R sends the first free rescuer out.
+## Mouse: click a room, a cat, or East / Bool to select. With a rescuer
+## selected, right-click a room to send them there, a cat to go and pet it,
+## or earth to dig it out. Wheel zooms toward the cursor, drag pans.
+## Keys: space pauses, 1 / 2 / 3 set the speed, R sends a free rescuer out,
+## + / - zoom, Home fits the whole base.
 
 const PIXEL_SCALE := 1.25
 ## Cats, people and furniture relative to the rooms — Fallout Shelter keeps its
@@ -13,17 +17,27 @@ const ITEM_SCALE := 0.5
 const PERSON_SPEED := 140.0            # layout px per second
 const ORIGIN := Vector2(8, 40)
 const PANEL_X := 816.0
+const LOG_Y := 452.0
 const HOURS_PER_SECOND := 0.1          # 1x: a game day in four real minutes
 const SPEEDS := [0.0, 1.0, 3.0, 8.0]
+const MIN_ZOOM := 1.0
+const MAX_ZOOM := 3.0
+const START_ZOOM := 1.6
 const BAR_COLORS := {"ok": Color(0.31, 0.6, 0.35), "low": Color(0.94, 0.71, 0.29), "bad": Color(0.85, 0.15, 0.27)}
+const HIGHLIGHT := Color(1, 0.85, 0.3, 0.9)
 
 var sim: ShelterSim
 var speed_index := 1
 var selected_cat := -1
 var selected_room := -1
+var selected_person := -1
+var camera: Camera2D
 var _dirty := true
 var _refresh_left := 0.0
 var _toast_left := 0.0
+var _press_pos := Vector2.ZERO
+var _press_button := 0
+var _dragging := false
 
 var _rooms_layer: Node2D
 var _items_layer: Node2D
@@ -74,7 +88,12 @@ func _ready() -> void:
 		node.facing_left = true
 		_actors_layer.add_child(node)
 		_person_nodes.append(node)
+	camera = Camera2D.new()
+	camera.anchor_mode = Camera2D.ANCHOR_MODE_FIXED_TOP_LEFT
+	add_child(camera)
+	camera.make_current()
 	_build_ui()
+	view_fit_start()
 	_sync()
 
 func _layer(name_value: String, sorted: bool) -> Node2D:
@@ -84,6 +103,48 @@ func _layer(name_value: String, sorted: bool) -> Node2D:
 	n.y_sort_enabled = sorted
 	add_child(n)
 	return n
+
+# ------------------------------------------------------------------ camera ----
+## The base in world coordinates.
+func world_rect() -> Rect2:
+	var cell := Room.CELL_W_PX * PIXEL_SCALE / Room.PX_PER_UNIT
+	var row := Room.CELL_H_PX * PIXEL_SCALE / Room.PX_PER_UNIT
+	return Rect2(ORIGIN, Vector2(cell * ShelterSim.GRID_W, row * ShelterSim.GRID_H))
+
+## The part of the screen the world shows through (the panels cover the rest).
+func view_size() -> Vector2:
+	return Vector2(PANEL_X, LOG_Y)
+
+func world_point(screen: Vector2) -> Vector2:
+	return get_viewport().get_canvas_transform().affine_inverse() * screen
+
+func set_zoom(z: float, anchor_screen: Vector2) -> void:
+	z = clampf(z, MIN_ZOOM, MAX_ZOOM)
+	var under := camera.position + anchor_screen / camera.zoom.x
+	camera.zoom = Vector2(z, z)
+	camera.position = under - anchor_screen / z
+	_clamp_camera()
+
+func _clamp_camera() -> void:
+	var view := view_size() / camera.zoom.x
+	var pad := 24.0
+	var lo := world_rect().position - Vector2(pad, pad)
+	var hi := world_rect().end + Vector2(pad, pad) - view
+	camera.position.x = (lo.x + hi.x) * 0.5 if hi.x < lo.x else clampf(camera.position.x, lo.x, hi.x)
+	camera.position.y = (lo.y + hi.y) * 0.5 if hi.y < lo.y else clampf(camera.position.y, lo.y, hi.y)
+
+## Start close on the entrance and the first rooms, like a vault door view.
+func view_fit_start() -> void:
+	camera.zoom = Vector2(START_ZOOM, START_ZOOM)
+	var cell := world_rect().size / Vector2(ShelterSim.GRID_W, ShelterSim.GRID_H)
+	var focus := ORIGIN + Vector2(cell.x * 2.5, cell.y * 1.25)     # the entrance and the first floor
+	camera.position = focus - view_size() / START_ZOOM * 0.5
+	_clamp_camera()
+
+## Whole base at 1:1 — the layout the tests and screenshots assume.
+func view_reset() -> void:
+	camera.zoom = Vector2.ONE
+	camera.position = Vector2.ZERO
 
 # --------------------------------------------------------------- per frame ----
 func _process(delta: float) -> void:
@@ -231,34 +292,112 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_2: _set_speed(2)
 			KEY_3: _set_speed(3)
 			KEY_R: _try(sim.send_rescue(maxi(0, _free_person())))
-	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		select_at(event.position)     # already in viewport (design) coordinates under stretch
+			KEY_EQUAL, KEY_PLUS, KEY_KP_ADD: set_zoom(camera.zoom.x * 1.25, view_size() * 0.5)
+			KEY_MINUS, KEY_KP_SUBTRACT: set_zoom(camera.zoom.x / 1.25, view_size() * 0.5)
+			KEY_HOME: set_zoom(MIN_ZOOM, view_size() * 0.5)
+		return
+	if event is InputEventMouseButton:
+		var in_world: bool = event.position.x < PANEL_X and event.position.y < LOG_Y
+		match event.button_index:
+			MOUSE_BUTTON_WHEEL_UP:
+				if in_world:
+					set_zoom(camera.zoom.x * 1.15, event.position)
+			MOUSE_BUTTON_WHEEL_DOWN:
+				if in_world:
+					set_zoom(camera.zoom.x / 1.15, event.position)
+			MOUSE_BUTTON_LEFT, MOUSE_BUTTON_MIDDLE:
+				if event.pressed:
+					if in_world:
+						_press_pos = event.position
+						_press_button = event.button_index
+						_dragging = false
+				elif _press_button == event.button_index:
+					if not _dragging and event.button_index == MOUSE_BUTTON_LEFT:
+						select_at(world_point(event.position))
+					_press_button = 0
+					_dragging = false
+			MOUSE_BUTTON_RIGHT:
+				if event.pressed and in_world:
+					command_at(world_point(event.position))
+	elif event is InputEventMouseMotion and _press_button != 0:
+		if not _dragging and event.position.distance_to(_press_pos) > 6.0:
+			_dragging = true
+		if _dragging:
+			camera.position -= event.relative / camera.zoom.x
+			_clamp_camera()
 
-## Select the cat or room under a point in scene coordinates.
+## Select the rescuer, cat or room under a point in world coordinates.
 func select_at(point: Vector2) -> void:
-	if true:
-		var local: Vector2 = point - ORIGIN
-		if local.x < 0 or local.x > PANEL_X - ORIGIN.x:
-			return
-		var best := -1
-		var best_d := 34.0 * PIXEL_SCALE * CAT_SCALE
-		for c in sim.cats:
-			if c.alive() and _cat_nodes.has(c.id):
-				var d: float = (_cat_nodes[c.id].position + Vector2(0, -20 * PIXEL_SCALE * CAT_SCALE)).distance_to(local)
-				if d < best_d:
-					best_d = d
-					best = c.id
-		if best >= 0:
-			selected_cat = best
-			selected_room = sim.cat_by_id(best).room
+	var local: Vector2 = point - ORIGIN
+	var person := _person_at(local)
+	if person >= 0:
+		selected_person = person
+		selected_cat = -1
+		selected_room = sim.people[person].room
+	else:
+		var cat := _cat_at(local)
+		if cat >= 0:
+			selected_cat = cat
+			selected_person = -1
+			selected_room = sim.cat_by_id(cat).room
 		else:
-			var cell := Vector2i(int(local.x / (Room.CELL_W_PX * PIXEL_SCALE / 4.0)), int(local.y / (Room.CELL_H_PX * PIXEL_SCALE / 4.0)))
-			var idx := sim.room_at(cell)
+			var idx := _room_at_point(local)
 			if idx >= 0:
 				selected_room = idx
 				selected_cat = -1
-		_dirty = true
-		_sync()
+				selected_person = -1
+	_dirty = true
+	_sync()
+
+## Right-click with a rescuer selected: go to a room, pet a cat, dig earth.
+func command_at(point: Vector2) -> void:
+	if selected_person < 0:
+		_try("select East or Bool first (click them)")
+		return
+	var local: Vector2 = point - ORIGIN
+	var cat := _cat_at(local)
+	if cat >= 0:
+		_try(sim.pet_cat(selected_person, cat))
+		return
+	var idx := _room_at_point(local)
+	if idx < 0:
+		return
+	var kind: String = sim.rooms[idx]["kind"]
+	if kind == "rock":
+		_try(sim.dig(sim.rooms[idx]["cell"], selected_person))
+	elif kind == "construction":
+		selected_room = idx
+		_try("pick a room for the shell in the panel")
+	else:
+		_try(sim.send_to(selected_person, idx))
+
+func _person_at(local: Vector2) -> int:
+	var h := 72.0 * PIXEL_SCALE * PERSON_SCALE
+	for p in sim.people:
+		var node := _person_nodes[p.id]
+		if not node.visible:
+			continue
+		var d := local - node.position
+		if absf(d.x) < 14.0 * PIXEL_SCALE and d.y < 4.0 and d.y > -h:
+			return p.id
+	return -1
+
+func _cat_at(local: Vector2) -> int:
+	var best := -1
+	var best_d := 34.0 * PIXEL_SCALE * CAT_SCALE
+	for c in sim.cats:
+		if c.alive() and _cat_nodes.has(c.id):
+			var d: float = (_cat_nodes[c.id].position + Vector2(0, -20 * PIXEL_SCALE * CAT_SCALE)).distance_to(local)
+			if d < best_d:
+				best_d = d
+				best = c.id
+	return best
+
+func _room_at_point(local: Vector2) -> int:
+	if local.x < 0 or local.y < 0:
+		return -1
+	var cell := Vector2i(int(local.x / (Room.CELL_W_PX * PIXEL_SCALE / 4.0)), int(local.y / (Room.CELL_H_PX * PIXEL_SCALE / 4.0)))
+	return sim.room_at(cell)
 
 ## Run the world ahead without rendering (tools/shot.gd, tests).
 func fast_forward(hours: float) -> void:
@@ -322,21 +461,31 @@ func _on_event(kind: String, data: Dictionary) -> void:
 	_log.text = "\n".join(sim.log.slice(maxi(0, sim.log.size() - 9)))
 
 func _draw_overlay() -> void:
-	if selected_room < 0:
-		return
-	var node := _room_nodes[selected_room]
-	var size := Vector2(node.texture.get_size().x, Room.CELL_H_PX) * (PIXEL_SCALE / Room.PX_PER_UNIT) if node.texture else node.cell_size()
-	_overlay.draw_rect(Rect2(node.position, size), Color(1, 0.85, 0.3, 0.9), false, 3.0)
+	var w := 3.0 / camera.zoom.x
+	if selected_room >= 0:
+		var node := _room_nodes[selected_room]
+		var size := Vector2(node.texture.get_size().x, Room.CELL_H_PX) * (PIXEL_SCALE / Room.PX_PER_UNIT) if node.texture else node.cell_size()
+		_overlay.draw_rect(Rect2(node.position, size), HIGHLIGHT, false, w)
 	if selected_cat >= 0 and _cat_nodes.has(selected_cat):
 		var p: Vector2 = _cat_nodes[selected_cat].position + Vector2(0, -22.0 * PIXEL_SCALE * CAT_SCALE)
-		_overlay.draw_arc(p, 34.0 * PIXEL_SCALE * CAT_SCALE, 0, TAU, 40, Color(1, 0.85, 0.3, 0.9), 2.0)
+		_overlay.draw_arc(p, 34.0 * PIXEL_SCALE * CAT_SCALE, 0, TAU, 40, HIGHLIGHT, w * 0.7)
+	if selected_person >= 0:
+		var node := _person_nodes[selected_person]
+		if node.visible:
+			var h := 72.0 * PIXEL_SCALE * PERSON_SCALE
+			_overlay.draw_arc(node.position + Vector2(0, -h * 0.5), h * 0.6, 0, TAU, 48, HIGHLIGHT, w * 0.7)
 
 # ---------------------------------------------------------------------- ui ----
 func _build_ui() -> void:
+	var ui := CanvasLayer.new()          # screen space: the camera never moves it
+	ui.name = "UI"
+	ui.layer = 1
+	add_child(ui)
 	var panel := PanelContainer.new()
 	panel.position = Vector2(PANEL_X, 0)
 	panel.size = Vector2(1152 - PANEL_X, 648)
-	add_child(panel)
+	panel.add_theme_stylebox_override("panel", _panel_style())
+	ui.add_child(panel)
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	panel.add_child(scroll)
@@ -358,18 +507,31 @@ func _build_ui() -> void:
 		b.pressed.connect(_set_speed.bind(i))
 		speeds.add_child(b)
 		_speed_buttons.append(b)
+	var spacer := Control.new()
+	spacer.custom_minimum_size.x = 12
+	speeds.add_child(spacer)
+	_button(speeds, "−", func(): set_zoom(camera.zoom.x / 1.25, view_size() * 0.5))
+	_button(speeds, "+", func(): set_zoom(camera.zoom.x * 1.25, view_size() * 0.5))
+	_button(speeds, "fit", func(): set_zoom(MIN_ZOOM, view_size() * 0.5))
 	_toast = Label.new()
 	_toast.add_theme_color_override("font_color", Color(1, 0.6, 0.5))
 	_toast.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(_toast)
 
-	box.add_child(_header("Rescuers"))
+	box.add_child(_header("Rescuers  —  click one, then right-click where to go"))
 	_people_box = VBoxContainer.new()
 	box.add_child(_people_box)
 	for p in sim.people:
 		var w := {}
-		w["name"] = Label.new()
-		_people_box.add_child(w["name"])
+		var name_button := Button.new()
+		name_button.flat = true
+		name_button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		name_button.pressed.connect(func():
+			selected_person = p.id
+			selected_cat = -1
+			_try(""))
+		_people_box.add_child(name_button)
+		w["name"] = name_button
 		w["bars"] = {}
 		for n in Needs.PERSON:
 			w["bars"][n] = _bar(_people_box, Needs.PERSON[n]["label"])
@@ -386,9 +548,10 @@ func _build_ui() -> void:
 	box.add_child(_sel_box)
 
 	var log_panel := PanelContainer.new()
-	log_panel.position = Vector2(8, 452)
-	log_panel.size = Vector2(PANEL_X - 16, 188)
-	add_child(log_panel)
+	log_panel.position = Vector2(0, LOG_Y)
+	log_panel.size = Vector2(PANEL_X, 648 - LOG_Y)
+	log_panel.add_theme_stylebox_override("panel", _panel_style())
+	ui.add_child(log_panel)
 	_log = Label.new()
 	_log.add_theme_font_size_override("font_size", 13)
 	_log.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -396,10 +559,20 @@ func _build_ui() -> void:
 	log_panel.add_child(_log)
 	_log.text = "\n".join(sim.log)
 
+## Opaque panel background — the world scrolls underneath the UI now.
+func _panel_style() -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.11, 0.095, 0.085)
+	sb.border_color = Color(0.24, 0.21, 0.19)
+	sb.set_border_width_all(1)
+	sb.set_content_margin_all(8)
+	return sb
+
 func _header(text: String) -> Label:
 	var l := Label.new()
 	l.text = text
-	l.add_theme_color_override("font_color", Color(1, 0.85, 0.3))
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.add_theme_color_override("font_color", HIGHLIGHT)
 	return l
 
 func _bar(parent: Control, label: String) -> Dictionary:
@@ -435,14 +608,12 @@ func _button(parent: Control, text: String, on_press: Callable) -> Button:
 	return b
 
 func _refresh_ui() -> void:
-	_hud.text = "Day %d  %02d:%02d  %s
-Scrap %d  ·  Cats %d  ·  Rescued %d
-Discoveries %d  ·  Lost %d  ·  Happiness %.0f" % [
+	_hud.text = "Day %d  %02d:%02d  %s\nScrap %d  ·  Cats %d  ·  Rescued %d\nDiscoveries %d  ·  Lost %d  ·  Happiness %.0f" % [
 		sim.day, int(sim.hour), int(fmod(sim.hour, 1.0) * 60), "storm" if sim.weather == "storm" else "clear",
 		sim.scrap, sim.living_cats().size(), sim.rescued_count, sim.discoveries, sim.deaths, sim.happiness()]
 	for p in sim.people:
 		var w: Dictionary = _people_widgets[p.id]
-		w["name"].text = "%s — %s" % [p.person_name, p.status()]
+		w["name"].text = "%s%s — %s" % ["▶ " if selected_person == p.id else "", p.person_name, p.status()]
 		for n in Needs.PERSON:
 			_set_bar(w["bars"][n], p.needs[n])
 		w["rescue"].disabled = not p.idle()
@@ -463,14 +634,30 @@ func _rebuild_selection() -> void:
 		child.queue_free()
 	_sel_bars = {}
 	var c := sim.cat_by_id(selected_cat) if selected_cat >= 0 else null
-	if c != null:
+	if selected_person >= 0:
+		_person_panel(sim.people[selected_person])
+	elif c != null:
 		_cat_panel(c)
 	elif selected_room >= 0:
 		_room_panel(selected_room)
 	else:
 		var l := Label.new()
-		l.text = "Click a room or a cat."
+		l.text = "Click a room, a cat, or a rescuer."
 		_sel_box.add_child(l)
+
+func _person_panel(p: PersonSim) -> void:
+	var title := Label.new()
+	title.text = "%s — %s" % [p.person_name, p.status()]
+	_sel_box.add_child(title)
+	var hint := Label.new()
+	hint.text = "Right-click a room to walk there, a cat to go and pet it, or earth to dig it out. The buttons above still work too."
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint.add_theme_font_size_override("font_size", 11)
+	hint.add_theme_color_override("font_color", Color(0.7, 0.68, 0.62))
+	_sel_box.add_child(hint)
+	if selected_room >= 0 and sim.habitable(selected_room):
+		var r: Dictionary = sim.rooms[selected_room]
+		_button(_sel_box, "Go to the %s" % r["kind"], func(): _try(sim.send_to(p.id, selected_room)))
 
 func _cat_panel(c: CatSim) -> void:
 	var title := Label.new()

@@ -220,7 +220,12 @@ cuddle when they need affection. Pet on a cat's card sends a free rescuer over.
 **Rescuers' needs.** Food, sleep, energy and morale. Low needs make them slower,
 never dead; they eat and sleep on their own when idle, and pet lonely cats.
 
-Keys: space pauses, 1 / 2 / 3 set the speed, R sends a free rescuer out.
+**Controls.** Click a room, a cat, or East / Bool to select. With a rescuer
+selected, right-click a room to send them there, a cat to go and pet it, or
+earth to dig it out. The mouse wheel zooms toward the cursor (Fallout Shelter
+style), dragging pans, and the − / + / fit buttons or keys do the same; the view
+starts close on the entrance. Space pauses, 1 / 2 / 3 set the speed, R sends a
+free rescuer out.
 
 ## World props
 
