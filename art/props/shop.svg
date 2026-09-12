@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Cat Forge building. 4 px = 1 cat unit. Ground line at y = 320; 12 px of shadow room below it.
+     Repaired corner shop — same footprint as shop_ruined.svg. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="332" viewBox="0 0 400 332">
+  <ellipse cx="200" cy="315" rx="196" ry="12" fill="#000000" fill-opacity="0.2"/>
+  <path d="M 20 60 L 380 60 L 380 320 L 20 320 Z" fill="#bb9e81"/>
+  <path d="M 350 60 L 380 60 L 380 320 L 350 320 Z" fill="#6c5c4b" fill-opacity="0.25"/>
+  <path d="M 12 44 L 388 44 L 388 68 L 12 68 Z" fill="#6c5c4b"/>
+  <path d="M 12 44 L 388 44 L 388 48 L 12 48 Z" fill="#d2bfaa"/>
+  <path d="M 60 84 L 340 84 L 340 132 L 60 132 Z" fill="#3c434c"/>
+  <path d="M 68 92 L 332 92 L 332 124 L 68 124 Z" fill="#e7dbc5"/>
+  <ellipse cx="200" cy="108" rx="24" ry="10" fill="#3399cc"/>
+  <path d="M 178 108 L 162 98 L 166 108 L 162 118 Z" fill="#3399cc"/>
+  <circle cx="214" cy="106" r="2.5" fill="#e7dbc5"/>
+  <circle cx="100" cy="108" r="4" fill="#d92644"/>
+  <circle cx="300" cy="108" r="4" fill="#d92644"/>
+  <path d="M 36 140 L 364 140 L 364 176 L 36 176 Z" fill="#e7dbc5"/>
+  <g fill="#3399cc">
+    <path d="M 36 140 L 77 140 L 77 176 L 36 176 Z"/>
+    <path d="M 118 140 L 159 140 L 159 176 L 118 176 Z"/>
+    <path d="M 200 140 L 241 140 L 241 176 L 200 176 Z"/>
+    <path d="M 282 140 L 323 140 L 323 176 L 282 176 Z"/>
+  </g>
+  <path d="M 36 172 L 364 172 L 364 178 L 36 178 Z" fill="#1e5976"/>
+  <path d="M 60 190 L 250 190 L 250 302 L 60 302 Z" fill="#3c434c"/>
+  <path d="M 66 196 L 244 196 L 244 296 L 66 296 Z" fill="#78bcdd"/>
+  <path d="M 66 236 L 244 236 L 244 240 L 66 240 Z" fill="#867f72" fill-opacity="0.6"/>
+  <path d="M 66 268 L 244 268 L 244 272 L 66 272 Z" fill="#867f72" fill-opacity="0.6"/>
+  <path d="M 80 220 L 100 220 L 100 236 L 80 236 Z" fill="#d92644"/>
+  <path d="M 110 222 L 126 222 L 126 236 L 110 236 Z" fill="#f0b64a"/>
+  <path d="M 140 218 L 160 218 L 160 236 L 140 236 Z" fill="#4f9a5a"/>
+  <path d="M 176 222 L 196 222 L 196 236 L 176 236 Z" fill="#3399cc"/>
+  <path d="M 84 252 L 104 252 L 104 268 L 84 268 Z" fill="#e67084"/>
+  <path d="M 118 254 L 134 254 L 134 268 L 118 268 Z" fill="#c4712f"/>
+  <path d="M 150 250 L 170 250 L 170 268 L 150 268 Z" fill="#f0b64a"/>
+  <path d="M 66 196 L 110 196 L 66 260 Z" fill="#c8dde9" fill-opacity="0.3"/>
+  <path d="M 200 196 L 244 196 L 244 240 Z" fill="#c8dde9" fill-opacity="0.2"/>
+  <path d="M 270 190 L 340 190 L 340 320 L 270 320 Z" fill="#3c434c"/>
+  <path d="M 276 196 L 334 196 L 334 320 L 276 320 Z" fill="#3399cc"/>
+  <path d="M 282 202 L 328 202 L 328 250 L 282 250 Z" fill="#78bcdd"/>
+  <path d="M 322 272 L 326 272 L 326 290 L 322 290 Z" fill="#f0b64a"/>
+  <path d="M 276 306 L 334 306 L 334 320 L 276 320 Z" fill="#1e5976"/>
+  <path d="M 20 302 L 262 302 L 262 320 L 20 320 Z" fill="#6c5c4b"/>
+  <path d="M 348 302 L 380 302 L 380 320 L 348 320 Z" fill="#6c5c4b"/>
+  <path d="M 262 312 L 348 312 L 348 320 L 262 320 Z" fill="#9ba3ad"/>
+</svg>

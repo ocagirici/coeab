@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Cat Forge prop. 4 px = 1 cat unit. Ground line at y = 24; 12 px of shadow room below it. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="36" viewBox="0 0 64 36">
+  <ellipse cx="34" cy="19" rx="24" ry="8" fill="#000000" fill-opacity="0.2"/>
+  <path d="M 18 18 C 8 20, 4 26, 2 30" fill="none" stroke="#867f72" stroke-width="2.4" stroke-linecap="round"/>
+  <ellipse cx="36" cy="15" rx="20" ry="9" fill="#acb3b9"/>
+  <path d="M 44 6 L 56 12 L 56 20 L 44 24 Z" fill="#acb3b9"/>
+  <ellipse cx="38" cy="19" rx="16" ry="5" fill="#c8cdd1" fill-opacity="0.5"/>
+  <circle cx="44" cy="7" r="5" fill="#e9a3ad"/>
+  <circle cx="44" cy="7" r="3" fill="#f0c1c7"/>
+  <circle cx="52" cy="13" r="1.8" fill="#141118"/>
+  <circle cx="57" cy="16" r="2" fill="#e9a3ad"/>
+  <path d="M 57 16 L 63 12" fill="none" stroke="#64686b" stroke-width="1" stroke-linecap="round"/>
+  <path d="M 57 17 L 63 19" fill="none" stroke="#64686b" stroke-width="1" stroke-linecap="round"/>
+</svg>

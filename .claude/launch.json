@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "cat-grid",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "8765", "--directory", "C:/Users/Onur/AppData/Local/Temp/claude/C--Git-coeab/7d72ff9e-3b9a-4b78-8bdc-0812f5fe343e/scratchpad"],
+      "port": 8765
+    }
+  ]
+}

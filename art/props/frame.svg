@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Cat Forge prop. 4 px = 1 cat unit. Ground line at y = 128; 12 px of shadow room below it.
+     A wall under construction: timber frame, half planked, ladder leaning on it. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="140" viewBox="0 0 160 140">
+  <ellipse cx="80" cy="123" rx="78" ry="12" fill="#000000" fill-opacity="0.2"/>
+  <path d="M 56 24 L 62 24 L 62 120 L 56 120 Z" fill="#c9a16a"/>
+  <path d="M 98 24 L 104 24 L 104 120 L 98 120 Z" fill="#c9a16a"/>
+  <path d="M 20 116 L 54 24 L 60 26 L 26 120 Z" fill="#dbc19d" fill-opacity="0.8"/>
+  <path d="M 12 20 L 20 20 L 20 128 L 12 128 Z" fill="#755d3d"/>
+  <path d="M 140 20 L 148 20 L 148 128 L 140 128 Z" fill="#755d3d"/>
+  <path d="M 8 16 L 152 16 L 152 24 L 8 24 Z" fill="#c9a16a"/>
+  <path d="M 8 16 L 152 16 L 152 18 L 8 18 Z" fill="#dbc19d"/>
+  <path d="M 8 120 L 152 120 L 152 128 L 8 128 Z" fill="#755d3d"/>
+  <path d="M 20 110 L 140 110 L 140 119 L 20 119 Z" fill="#dbc19d"/>
+  <path d="M 20 117.5 L 140 117.5 L 140 119 L 20 119 Z" fill="#755d3d" fill-opacity="0.5"/>
+  <path d="M 20 99 L 140 99 L 140 108 L 20 108 Z" fill="#c9a16a"/>
+  <path d="M 20 106.5 L 140 106.5 L 140 108 L 20 108 Z" fill="#755d3d" fill-opacity="0.5"/>
+  <path d="M 20 88 L 140 88 L 140 97 L 20 97 Z" fill="#dbc19d"/>
+  <path d="M 20 95.5 L 140 95.5 L 140 97 L 20 97 Z" fill="#755d3d" fill-opacity="0.5"/>
+  <path d="M 20 77 L 92 77 L 92 86 L 20 86 Z" fill="#c9a16a"/>
+  <path d="M 20 84.5 L 92 84.5 L 92 86 L 20 86 Z" fill="#755d3d" fill-opacity="0.5"/>
+  <path d="M 88 77 L 92 77 L 92 86 L 88 86 Z" fill="#755d3d"/>
+  <path d="M 0 128 L 5 128 L 36 20 L 31 20 Z" fill="#755d3d"/>
+  <path d="M 12 128 L 17 128 L 48 20 L 43 20 Z" fill="#755d3d"/>
+  <path d="M 5.9 116 L 17.9 116 L 17.9 119 L 5.9 119 Z" fill="#c9a16a"/>
+  <path d="M 10.5 100 L 22.5 100 L 22.5 103 L 10.5 103 Z" fill="#c9a16a"/>
+  <path d="M 15.1 84 L 27.1 84 L 27.1 87 L 15.1 87 Z" fill="#c9a16a"/>
+  <path d="M 19.7 68 L 31.7 68 L 31.7 71 L 19.7 71 Z" fill="#c9a16a"/>
+  <path d="M 24.3 52 L 36.3 52 L 36.3 55 L 24.3 55 Z" fill="#c9a16a"/>
+  <path d="M 28.9 36 L 40.9 36 L 40.9 39 L 28.9 39 Z" fill="#c9a16a"/>
+</svg>

@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Cat Forge building. 4 px = 1 cat unit. Ground line at y = 336; 12 px of shadow room below it.
+     The rescuers' cat shelter: plank walls, slate roof, big paw sign, teal door with a cat flap. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="384" height="348" viewBox="0 0 384 348">
+  <ellipse cx="192" cy="331" rx="188" ry="12" fill="#000000" fill-opacity="0.2"/>
+  <path d="M 300 84 L 312 84 L 312 112 L 300 112 Z" fill="#3c434c"/>
+  <path d="M 296 80 L 316 80 L 316 86 L 296 86 Z" fill="#64686b"/>
+  <ellipse cx="308" cy="70" rx="8" ry="6" fill="#c8cdd1" fill-opacity="0.35"/>
+  <ellipse cx="316" cy="56" rx="6" ry="5" fill="#c8cdd1" fill-opacity="0.25"/>
+  <path d="M 30 140 L 354 140 L 354 336 L 30 336 Z" fill="#c9a16a"/>
+  <g stroke="#755d3d" stroke-opacity="0.35" stroke-width="2" fill="none">
+    <path d="M 30 164 L 354 164"/><path d="M 30 188 L 354 188"/><path d="M 30 212 L 354 212"/><path d="M 30 236 L 354 236"/>
+    <path d="M 30 260 L 354 260"/><path d="M 30 284 L 354 284"/><path d="M 30 308 L 354 308"/>
+  </g>
+  <path d="M 324 140 L 354 140 L 354 336 L 324 336 Z" fill="#755d3d" fill-opacity="0.3"/>
+  <path d="M 30 140 L 42 140 L 42 336 L 30 336 Z" fill="#dbc19d"/>
+  <path d="M 342 140 L 354 140 L 354 336 L 342 336 Z" fill="#dbc19d"/>
+  <path d="M 26 322 L 358 322 L 358 336 L 26 336 Z" fill="#677483"/>
+  <path d="M 26 322 L 358 322 L 358 325 L 26 325 Z" fill="#9ba3ad" fill-opacity="0.6"/>
+  <path d="M 8 152 L 192 40 L 376 152 Z" fill="#677483"/>
+  <path d="M 26 146 L 192 48 L 192 62 L 44 146 Z" fill="#9ba3ad" fill-opacity="0.35"/>
+  <path d="M 2 150 L 382 150 L 382 160 L 2 160 Z" fill="#3c434c"/>
+  <path d="M 128 72 L 256 72 L 256 134 L 128 134 Z" fill="#755d3d"/>
+  <path d="M 134 78 L 250 78 L 250 128 L 134 128 Z" fill="#e7dbc5"/>
+  <ellipse cx="192" cy="110" rx="14" ry="11" fill="#6a452f"/>
+  <circle cx="170" cy="98" r="6" fill="#6a452f"/>
+  <circle cx="183" cy="88" r="6" fill="#6a452f"/>
+  <circle cx="201" cy="88" r="6" fill="#6a452f"/>
+  <circle cx="214" cy="98" r="6" fill="#6a452f"/>
+  <path d="M 60 200 L 120 200 L 120 262 L 60 262 Z" fill="#dbc19d"/>
+  <path d="M 66 206 L 114 206 L 114 256 L 66 256 Z" fill="#78bcdd"/>
+  <path d="M 66 206 L 84 206 L 66 236 Z" fill="#c8dde9" fill-opacity="0.35"/>
+  <path d="M 88 206 L 92 206 L 92 256 L 88 256 Z" fill="#dbc19d"/>
+  <path d="M 66 229 L 114 229 L 114 233 L 66 233 Z" fill="#dbc19d"/>
+  <path d="M 56 262 L 124 262 L 124 268 L 56 268 Z" fill="#dbc19d"/>
+  <path d="M 58 268 L 122 268 L 122 282 L 58 282 Z" fill="#755d3d"/>
+  <ellipse cx="77" cy="268" rx="6" ry="3" fill="#4f9a5a"/>
+  <ellipse cx="105" cy="268" rx="6" ry="3" fill="#4f9a5a"/>
+  <circle cx="70" cy="266" r="5" fill="#d92644"/>
+  <circle cx="84" cy="264" r="5" fill="#f0b64a"/>
+  <circle cx="98" cy="266" r="5" fill="#e67084"/>
+  <circle cx="112" cy="264" r="5" fill="#d92644"/>
+  <path d="M 264 200 L 324 200 L 324 262 L 264 262 Z" fill="#dbc19d"/>
+  <path d="M 270 206 L 318 206 L 318 256 L 270 256 Z" fill="#78bcdd"/>
+  <path d="M 270 206 L 288 206 L 270 236 Z" fill="#c8dde9" fill-opacity="0.35"/>
+  <path d="M 292 206 L 296 206 L 296 256 L 292 256 Z" fill="#dbc19d"/>
+  <path d="M 270 229 L 318 229 L 318 233 L 270 233 Z" fill="#dbc19d"/>
+  <path d="M 260 262 L 328 262 L 328 268 L 260 268 Z" fill="#dbc19d"/>
+  <path d="M 262 268 L 326 268 L 326 282 L 262 282 Z" fill="#755d3d"/>
+  <ellipse cx="281" cy="268" rx="6" ry="3" fill="#4f9a5a"/>
+  <ellipse cx="309" cy="268" rx="6" ry="3" fill="#4f9a5a"/>
+  <circle cx="274" cy="266" r="5" fill="#f0b64a"/>
+  <circle cx="288" cy="264" r="5" fill="#d92644"/>
+  <circle cx="302" cy="266" r="5" fill="#d92644"/>
+  <circle cx="316" cy="264" r="5" fill="#e67084"/>
+  <path d="M 156 196 L 228 196 L 228 336 L 156 336 Z" fill="#dbc19d"/>
+  <path d="M 162 202 L 222 202 L 222 336 L 162 336 Z" fill="#3399cc"/>
+  <path d="M 170 210 L 214 210 L 214 256 L 170 256 Z" fill="#78bcdd"/>
+  <path d="M 190 210 L 194 210 L 194 256 L 190 256 Z" fill="#dbc19d"/>
+  <path d="M 212 284 L 216 284 L 216 300 L 212 300 Z" fill="#f0b64a"/>
+  <path d="M 182 336 L 182 316 C 182 308, 202 308, 202 316 L 202 336 Z" fill="#1e5976"/>
+  <path d="M 150 328 L 234 328 L 234 336 L 150 336 Z" fill="#c8cdd1"/>
+  <path d="M 236 214 L 250 214" stroke="#3c434c" stroke-width="3" stroke-linecap="round" fill="none"/>
+  <circle cx="250" cy="222" r="12" fill="#f0b64a" fill-opacity="0.2"/>
+  <circle cx="250" cy="222" r="6" fill="#f0b64a"/>
+</svg>

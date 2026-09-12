@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Cat Forge building. 4 px = 1 cat unit. Ground line at y = 520; 12 px of shadow room below it.
+     Wrecked block of flats: top-right corner collapsed exposing a room, rebar, cracks, a tilted balcony, rubble. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="532" viewBox="0 0 320 532">
+  <ellipse cx="160" cy="515" rx="156" ry="12" fill="#000000" fill-opacity="0.2"/>
+  <path d="M 90 28 L 100 8 L 108 14" stroke="#3c434c" stroke-width="2" fill="none"/>
+  <path d="M 180 48 L 300 48 L 300 200 L 180 200 Z" fill="#3d281c"/>
+  <path d="M 200 100 L 270 100 L 270 170 L 200 170 Z" fill="#e7dbc5" fill-opacity="0.25"/>
+  <path d="M 236 60 L 244 60 L 244 200 L 236 200 Z" fill="#867f72" fill-opacity="0.6"/>
+  <path d="M 180 196 L 300 196 L 300 208 L 262 210 L 240 204 L 200 210 L 180 208 Z" fill="#677483"/>
+  <path d="M 20 40 L 178 40 L 190 92 L 228 112 L 214 176 L 258 200 L 300 192 L 300 520 L 20 520 Z" fill="#9ba3ad"/>
+  <path d="M 270 200 L 300 192 L 300 520 L 270 520 Z" fill="#677483" fill-opacity="0.4"/>
+  <ellipse cx="80" cy="160" rx="40" ry="12" fill="#3c434c" fill-opacity="0.3"/>
+  <ellipse cx="220" cy="470" rx="50" ry="14" fill="#3c434c" fill-opacity="0.3"/>
+  <path d="M 12 28 L 184 28 L 184 48 L 12 48 Z" fill="#677483"/>
+  <path d="M 12 28 L 184 28 L 184 31 L 12 31 Z" fill="#c8cdd1" fill-opacity="0.5"/>
+  <g stroke="#755d3d" stroke-width="2.5" stroke-linecap="round" fill="none">
+    <path d="M 178 40 L 172 22"/>
+    <path d="M 190 92 L 200 76"/>
+    <path d="M 228 112 L 244 104"/>
+    <path d="M 214 176 L 226 186"/>
+    <path d="M 258 200 L 250 214"/>
+  </g>
+  <path d="M 20 200 L 180 200 L 180 208 L 20 208 Z" fill="#c8cdd1" fill-opacity="0.5"/>
+  <path d="M 20 350 L 300 350 L 300 358 L 20 358 Z" fill="#c8cdd1" fill-opacity="0.5"/>
+  <path d="M 60 48 L 70 120 L 56 200 L 68 280 L 58 340" stroke="#677483" stroke-width="3.5" fill="none"/>
+  <path d="M 60 48 L 70 120 L 56 200 L 68 280 L 58 340" stroke="#3c434c" stroke-width="1.5" stroke-opacity="0.7" fill="none"/>
+  <path d="M 140 380 L 150 430 L 138 480" stroke="#677483" stroke-width="3" fill="none"/>
+  <path d="M 50 84 L 116 84 L 116 152 L 50 152 Z" fill="#e7dbc5"/>
+  <path d="M 55 89 L 111 89 L 111 147 L 55 147 Z" fill="#1e5976"/>
+  <path d="M 55 89 L 90 89 L 70 120 Z" fill="#c8dde9" fill-opacity="0.65"/>
+  <path d="M 111 120 L 111 147 L 92 147 Z" fill="#c8dde9" fill-opacity="0.65"/>
+  <path d="M 46 152 L 120 152 L 120 158 L 46 158 Z" fill="#c8cdd1"/>
+  <path d="M 50 234 L 116 234 L 116 302 L 50 302 Z" fill="#e7dbc5"/>
+  <path d="M 55 239 L 111 239 L 111 297 L 55 297 Z" fill="#1e5976"/>
+  <path d="M 52 246 L 60 240 L 114 290 L 106 296 Z" fill="#c9a16a"/>
+  <path d="M 106 240 L 114 246 L 60 296 L 52 290 Z" fill="#dbc19d"/>
+  <path d="M 46 302 L 120 302 L 120 308 L 46 308 Z" fill="#c8cdd1"/>
+  <path d="M 176 234 L 226 234 L 226 314 L 176 314 Z" fill="#e7dbc5"/>
+  <path d="M 181 239 L 221 239 L 221 309 L 181 309 Z" fill="#1e5976"/>
+  <g transform="rotate(7 160 314)">
+    <path d="M 160 290 L 262 290 L 262 314 L 160 314 Z" fill="#c8cdd1" fill-opacity="0.45"/>
+    <path d="M 158 278 L 264 278 L 264 282 L 158 282 Z" fill="#3c434c"/>
+    <g fill="#3c434c" fill-opacity="0.7">
+      <path d="M 170 282 L 173 282 L 173 314 L 170 314 Z"/><path d="M 190 282 L 193 282 L 193 314 L 190 314 Z"/>
+      <path d="M 210 282 L 213 282 L 213 314 L 210 314 Z"/>
+    </g>
+    <path d="M 250 282 L 268 300" stroke="#3c434c" stroke-width="3" fill="none"/>
+    <path d="M 160 314 L 262 314 L 262 324 L 160 324 Z" fill="#677483"/>
+  </g>
+  <path d="M 50 384 L 116 384 L 116 452 L 50 452 Z" fill="#e7dbc5"/>
+  <path d="M 55 389 L 111 389 L 111 447 L 55 447 Z" fill="#1e5976"/>
+  <path d="M 55 389 L 84 389 L 66 420 Z" fill="#c8dde9" fill-opacity="0.65"/>
+  <path d="M 52 400 L 116 430 L 116 438 L 52 408 Z" fill="#c9a16a"/>
+  <path d="M 46 452 L 120 452 L 120 458 L 46 458 Z" fill="#c8cdd1"/>
+  <path d="M 20 500 L 300 500 L 300 520 L 20 520 Z" fill="#677483"/>
+  <g transform="rotate(-4 156 404)">
+    <path d="M 156 404 L 254 404 L 254 414 L 156 414 Z" fill="#677483"/>
+  </g>
+  <path d="M 170 414 L 240 414 L 240 520 L 170 520 Z" fill="#3c434c"/>
+  <path d="M 176 420 L 234 420 L 234 520 L 176 520 Z" fill="#1e5976"/>
+  <g transform="rotate(5 176 420)">
+    <path d="M 176 420 L 234 420 L 234 520 L 176 520 Z" fill="#3399cc"/>
+    <path d="M 182 426 L 228 426 L 228 470 L 182 470 Z" fill="#1e5976"/>
+    <path d="M 200 426 L 210 448 L 202 470" stroke="#c8dde9" stroke-width="1.5" fill="none"/>
+    <path d="M 222 486 L 226 486 L 226 502 L 222 502 Z" fill="#f0b64a"/>
+  </g>
+  <path d="M 246 424 L 258 424 L 258 440 L 246 440 Z" fill="#e7dbc5"/>
+  <path d="M 160 508 L 250 508 L 250 520 L 160 520 Z" fill="#c8cdd1"/>
+  <path d="M 200 508 L 206 520" stroke="#677483" stroke-width="2" fill="none"/>
+  <path d="M 210 520 L 228 476 L 296 468 L 316 520 Z" fill="#9ba3ad"/>
+  <path d="M 232 484 L 290 478 L 292 490 L 236 494 Z" fill="#c8cdd1" fill-opacity="0.6"/>
+  <path d="M 280 470 L 296 452" stroke="#755d3d" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+  <ellipse cx="250" cy="510" rx="20" ry="8" fill="#677483"/>
+  <ellipse cx="300" cy="512" rx="14" ry="6" fill="#677483"/>
+  <g transform="rotate(-10 232 506)"><path d="M 222 502 L 244 502 L 244 511 L 222 511 Z" fill="#c4712f"/></g>
+  <path d="M 268 510 L 290 510 L 290 519 L 268 519 Z" fill="#c4712f"/>
+  <ellipse cx="14" cy="514" rx="12" ry="5" fill="#9ba3ad"/>
+  <path d="M 24 508 L 46 508 L 46 517 L 24 517 Z" fill="#c4712f"/>
+</svg>

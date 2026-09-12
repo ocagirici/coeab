@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Cat Forge prop. 4 px = 1 cat unit. Ground line at y = 96; 12 px of shadow room below it.
+     Collapse debris: a concrete slab with rebar, a beam, a leaning door, bricks and stones. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="108" viewBox="0 0 240 108">
+  <ellipse cx="120" cy="91" rx="116" ry="12" fill="#000000" fill-opacity="0.2"/>
+  <ellipse cx="120" cy="88" rx="110" ry="10" fill="#867f72" fill-opacity="0.25"/>
+  <g transform="rotate(-18 60 60)"><path d="M 30 56 L 90 56 L 90 63 L 30 63 Z" fill="#64686b"/></g>
+  <path d="M 150 96 L 170 30 L 202 34 L 184 96 Z" fill="#6a452f"/>
+  <path d="M 160 84 L 172 44 L 192 46 L 180 86 Z" fill="#9c8476" fill-opacity="0.3"/>
+  <circle cx="180" cy="66" r="3" fill="#f0b64a"/>
+  <path d="M 20 96 L 32 64 L 124 56 L 162 72 L 152 96 Z" fill="#9ba3ad"/>
+  <path d="M 32 64 L 124 56 L 128 62 L 38 70 Z" fill="#c8cdd1" fill-opacity="0.6"/>
+  <path d="M 70 70 L 80 84 L 74 96" stroke="#677483" stroke-width="2" fill="none"/>
+  <g stroke="#755d3d" stroke-width="2.5" stroke-linecap="round" fill="none">
+    <path d="M 124 58 L 140 40"/>
+    <path d="M 134 62 L 150 48"/>
+    <path d="M 32 66 L 22 54"/>
+  </g>
+  <path d="M 100 92 L 220 50 L 228 62 L 108 102 Z" fill="#755d3d"/>
+  <path d="M 220 50 L 228 62 L 233 60 L 225 47 Z" fill="#c9a16a"/>
+  <g transform="rotate(-10 44 84)"><path d="M 34 80 L 56 80 L 56 89 L 34 89 Z" fill="#c4712f"/></g>
+  <path d="M 60 87 L 82 87 L 82 96 L 60 96 Z" fill="#c4712f"/>
+  <g transform="rotate(8 190 86)"><path d="M 180 82 L 202 82 L 202 91 L 180 91 Z" fill="#c4712f"/></g>
+  <g transform="rotate(-25 214 78)"><path d="M 204 74 L 226 74 L 226 83 L 204 83 Z" fill="#c4712f"/></g>
+  <ellipse cx="14" cy="90" rx="12" ry="6" fill="#677483"/>
+  <ellipse cx="130" cy="92" rx="16" ry="5" fill="#9ba3ad"/>
+  <ellipse cx="226" cy="92" rx="12" ry="4" fill="#677483"/>
+  <ellipse cx="12" cy="88" rx="6" ry="2" fill="#9ba3ad" fill-opacity="0.6"/>
+</svg>

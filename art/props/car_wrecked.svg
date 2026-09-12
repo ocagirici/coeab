@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Cat Forge prop. 4 px = 1 cat unit. Ground line at y = 88; 12 px of shadow room below it.
+     Abandoned hatchback: flat front tyre, crumpled bonnet, cracked windscreen, rust. Faces +x like the cats. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="176" height="100" viewBox="0 0 176 100">
+  <ellipse cx="88" cy="83" rx="86" ry="10" fill="#000000" fill-opacity="0.2"/>
+  <path d="M 8 56 L 12 44 L 40 42 L 60 22 L 120 20 L 150 42 L 168 46 L 172 60 L 168 72 L 8 72 Z" fill="#da843e"/>
+  <path d="M 46 42 L 64 26 L 118 24 L 140 42 Z" fill="#78bcdd"/>
+  <path d="M 46 42 L 140 42 L 132 36 L 54 36 Z" fill="#1e5976" fill-opacity="0.35"/>
+  <path d="M 92 25 L 98 25 L 98 42 L 92 42 Z" fill="#7f4d24"/>
+  <path d="M 118 24 L 140 42" stroke="#7f4d24" stroke-width="3" fill="none"/>
+  <path d="M 62 26 L 46 42" stroke="#7f4d24" stroke-width="3" fill="none"/>
+  <g stroke="#f6f3ee" stroke-opacity="0.85" stroke-width="1.5" fill="none">
+    <path d="M 128 27 L 122 34 L 130 40"/>
+    <path d="M 122 34 L 114 31"/>
+    <path d="M 122 34 L 118 40"/>
+  </g>
+  <path d="M 122 30 L 134 40 L 146 32 L 156 46" stroke="#7f4d24" stroke-width="3" stroke-linecap="round" fill="none"/>
+  <ellipse cx="150" cy="50" rx="8" ry="4" fill="#7f4d24" fill-opacity="0.45"/>
+  <path d="M 8 62 L 168 62 L 168 72 L 8 72 Z" fill="#7f4d24" fill-opacity="0.35"/>
+  <path d="M 96 44 L 96 70" stroke="#7f4d24" stroke-width="2" fill="none"/>
+  <path d="M 100 50 L 110 50 L 110 53 L 100 53 Z" fill="#64686b"/>
+  <ellipse cx="30" cy="58" rx="12" ry="5" fill="#7f4d24" fill-opacity="0.55"/>
+  <ellipse cx="116" cy="66" rx="16" ry="4" fill="#7f4d24" fill-opacity="0.5"/>
+  <ellipse cx="70" cy="48" rx="8" ry="3" fill="#7f4d24" fill-opacity="0.4"/>
+  <path d="M 160 62 L 174 62 L 174 70 L 160 70 Z" fill="#64686b"/>
+  <path d="M 160 50 L 170 50 L 170 58 L 160 58 Z" fill="#c8dde9"/>
+  <path d="M 162 50 L 168 58" stroke="#64686b" stroke-width="1" fill="none"/>
+  <path d="M 8 50 L 14 50 L 14 58 L 8 58 Z" fill="#d92644"/>
+  <circle cx="30" cy="74" r="12" fill="#3c434c"/>
+  <circle cx="30" cy="74" r="5" fill="#64686b"/>
+  <circle cx="30" cy="74" r="2" fill="#acb3b9"/>
+  <ellipse cx="140" cy="78" rx="13" ry="9" fill="#3c434c"/>
+  <circle cx="140" cy="76" r="5" fill="#64686b"/>
+  <circle cx="140" cy="76" r="2" fill="#acb3b9"/>
+  <path d="M 150 86 L 156 82 L 160 87 Z" fill="#c8dde9" fill-opacity="0.7"/>
+  <path d="M 164 85 L 170 84 L 168 88 Z" fill="#c8dde9" fill-opacity="0.7"/>
+</svg>

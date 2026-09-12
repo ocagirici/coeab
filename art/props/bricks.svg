@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Cat Forge prop. 4 px = 1 cat unit. Ground line at y = 48; 12 px of shadow room below it. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="60" viewBox="0 0 96 60">
+  <ellipse cx="48" cy="43" rx="46" ry="11" fill="#000000" fill-opacity="0.2"/>
+  <g>
+    <path d="M 2 39 L 24 39 L 24 48 L 2 48 Z" fill="#c4712f"/><path d="M 2 39 L 24 39 L 24 41 L 2 41 Z" fill="#e7ae80" fill-opacity="0.55"/><path d="M 22 39 L 24 39 L 24 48 L 22 48 Z" fill="#7f4d24" fill-opacity="0.6"/>
+    <path d="M 26 39 L 48 39 L 48 48 L 26 48 Z" fill="#c4712f"/><path d="M 26 39 L 48 39 L 48 41 L 26 41 Z" fill="#e7ae80" fill-opacity="0.55"/><path d="M 46 39 L 48 39 L 48 48 L 46 48 Z" fill="#7f4d24" fill-opacity="0.6"/>
+    <path d="M 50 39 L 72 39 L 72 48 L 50 48 Z" fill="#c4712f"/><path d="M 50 39 L 72 39 L 72 41 L 50 41 Z" fill="#e7ae80" fill-opacity="0.55"/><path d="M 70 39 L 72 39 L 72 48 L 70 48 Z" fill="#7f4d24" fill-opacity="0.6"/>
+    <path d="M 74 39 L 96 39 L 96 48 L 74 48 Z" fill="#c4712f"/><path d="M 74 39 L 96 39 L 96 41 L 74 41 Z" fill="#e7ae80" fill-opacity="0.55"/><path d="M 94 39 L 96 39 L 96 48 L 94 48 Z" fill="#7f4d24" fill-opacity="0.6"/>
+    <path d="M 14 29 L 36 29 L 36 38 L 14 38 Z" fill="#c4712f"/><path d="M 14 29 L 36 29 L 36 31 L 14 31 Z" fill="#e7ae80" fill-opacity="0.55"/><path d="M 34 29 L 36 29 L 36 38 L 34 38 Z" fill="#7f4d24" fill-opacity="0.6"/>
+    <path d="M 38 29 L 60 29 L 60 38 L 38 38 Z" fill="#c4712f"/><path d="M 38 29 L 60 29 L 60 31 L 38 31 Z" fill="#e7ae80" fill-opacity="0.55"/><path d="M 58 29 L 60 29 L 60 38 L 58 38 Z" fill="#7f4d24" fill-opacity="0.6"/>
+    <path d="M 62 29 L 84 29 L 84 38 L 62 38 Z" fill="#c4712f"/><path d="M 62 29 L 84 29 L 84 31 L 62 31 Z" fill="#e7ae80" fill-opacity="0.55"/><path d="M 82 29 L 84 29 L 84 38 L 82 38 Z" fill="#7f4d24" fill-opacity="0.6"/>
+    <path d="M 26 19 L 48 19 L 48 28 L 26 28 Z" fill="#c4712f"/><path d="M 26 19 L 48 19 L 48 21 L 26 21 Z" fill="#e7ae80" fill-opacity="0.55"/><path d="M 46 19 L 48 19 L 48 28 L 46 28 Z" fill="#7f4d24" fill-opacity="0.6"/>
+    <path d="M 50 19 L 72 19 L 72 28 L 50 28 Z" fill="#c4712f"/><path d="M 50 19 L 72 19 L 72 21 L 50 21 Z" fill="#e7ae80" fill-opacity="0.55"/><path d="M 70 19 L 72 19 L 72 28 L 70 28 Z" fill="#7f4d24" fill-opacity="0.6"/>
+    <path d="M 38 9 L 60 9 L 60 18 L 38 18 Z" fill="#c4712f"/><path d="M 38 9 L 60 9 L 60 11 L 38 11 Z" fill="#e7ae80" fill-opacity="0.55"/><path d="M 58 9 L 60 9 L 60 18 L 58 18 Z" fill="#7f4d24" fill-opacity="0.6"/>
+  </g>
+</svg>

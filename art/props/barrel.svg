@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Cat Forge prop. 4 px = 1 cat unit. Ground line at y = 80; 12 px of shadow room below it. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="92" viewBox="0 0 64 92">
+  <ellipse cx="32" cy="75" rx="30" ry="11" fill="#000000" fill-opacity="0.2"/>
+  <path d="M 12 8 C 0 30, 0 58, 12 80 L 52 80 C 64 58, 64 30, 52 8 Z" fill="#c9a16a"/>
+  <path d="M 24 8 C 18 30, 18 58, 24 80" fill="none" stroke="#755d3d" stroke-width="1.5" stroke-opacity="0.4"/>
+  <path d="M 40 8 C 46 30, 46 58, 40 80" fill="none" stroke="#755d3d" stroke-width="1.5" stroke-opacity="0.4"/>
+  <path d="M 15 12 C 7 32, 7 56, 15 76" fill="none" stroke="#dbc19d" stroke-width="4" stroke-opacity="0.5" stroke-linecap="round"/>
+  <path d="M 49 12 C 57 32, 57 56, 49 76" fill="none" stroke="#755d3d" stroke-width="4" stroke-opacity="0.35" stroke-linecap="round"/>
+  <path d="M 7 22 C 20 25, 44 25, 57 22 L 57 27 C 44 30, 20 30, 7 27 Z" fill="#64686b"/>
+  <path d="M 3 42 C 20 45, 44 45, 61 42 L 61 47 C 44 50, 20 50, 3 47 Z" fill="#64686b"/>
+  <path d="M 7 64 C 20 67, 44 67, 57 64 L 57 69 C 44 72, 20 72, 7 69 Z" fill="#64686b"/>
+  <path d="M 7 22 C 20 25, 44 25, 57 22 L 57 23.5 C 44 26.5, 20 26.5, 7 23.5 Z" fill="#acb3b9" fill-opacity="0.5"/>
+  <path d="M 3 42 C 20 45, 44 45, 61 42 L 61 43.5 C 44 46.5, 20 46.5, 3 43.5 Z" fill="#acb3b9" fill-opacity="0.5"/>
+  <path d="M 7 64 C 20 67, 44 67, 57 64 L 57 65.5 C 44 68.5, 20 68.5, 7 65.5 Z" fill="#acb3b9" fill-opacity="0.5"/>
+  <ellipse cx="32" cy="8" rx="20" ry="5" fill="#dbc19d"/>
+  <ellipse cx="32" cy="8.5" rx="16" ry="3.5" fill="#c9a16a"/>
+</svg>
