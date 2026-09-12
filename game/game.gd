@@ -5,6 +5,11 @@ extends Node2D
 ## Keys: space pauses, 1 / 2 / 3 set the speed, R sends the first free rescuer out.
 
 const PIXEL_SCALE := 1.25
+## Cats, people and furniture relative to the rooms — Fallout Shelter keeps its
+## people at about half the room height and the furniture in proportion.
+const CAT_SCALE := 0.55
+const PERSON_SCALE := 0.62
+const ITEM_SCALE := 0.7
 const ORIGIN := Vector2(8, 40)
 const PANEL_X := 816.0
 const HOURS_PER_SECOND := 0.1          # 1x: a game day in four real minutes
@@ -64,7 +69,7 @@ func _ready() -> void:
 	for p in sim.people:
 		var node := Prop.new()
 		node.kind = "person_east" if p.id == 0 else "person_bool"
-		node.pixel_scale = PIXEL_SCALE * 0.72     # people at Fallout Shelter proportions
+		node.pixel_scale = PIXEL_SCALE * PERSON_SCALE
 		node.flip_h = true
 		_actors_layer.add_child(node)
 		_person_nodes.append(node)
@@ -133,7 +138,7 @@ func _sync() -> void:
 			if not _item_nodes.has(item["id"]):
 				var prop := Prop.new()
 				prop.kind = item["kind"]
-				prop.pixel_scale = PIXEL_SCALE
+				prop.pixel_scale = PIXEL_SCALE * ITEM_SCALE
 				_items_layer.add_child(prop)
 				_item_nodes[item["id"]] = prop
 			var node: Prop = _item_nodes[item["id"]]
@@ -147,7 +152,7 @@ func _sync() -> void:
 		if not _cat_nodes.has(c.id):
 			var cat := Cat.new()
 			cat.cat_seed = c.cat_seed
-			cat.pixel_scale = PIXEL_SCALE * (0.8 if c.kitten else 1.0)
+			cat.pixel_scale = PIXEL_SCALE * CAT_SCALE * (0.8 if c.kitten else 1.0)
 			cat.leg_length = 0.75 if c.kitten else 1.0
 			cat.position = _room_nodes[c.room].floor_position(c.u)
 			_actors_layer.add_child(cat)
@@ -181,10 +186,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		if local.x < 0 or local.x > PANEL_X - ORIGIN.x:
 			return
 		var best := -1
-		var best_d := 34.0 * PIXEL_SCALE
+		var best_d := 34.0 * PIXEL_SCALE * CAT_SCALE
 		for c in sim.cats:
 			if c.alive() and _cat_nodes.has(c.id):
-				var d: float = (_cat_nodes[c.id].position + Vector2(0, -20 * PIXEL_SCALE)).distance_to(local)
+				var d: float = (_cat_nodes[c.id].position + Vector2(0, -20 * PIXEL_SCALE * CAT_SCALE)).distance_to(local)
 				if d < best_d:
 					best_d = d
 					best = c.id
@@ -266,8 +271,8 @@ func _draw_overlay() -> void:
 	var size := Vector2(node.texture.get_size().x, Room.CELL_H_PX) * (PIXEL_SCALE / Room.PX_PER_UNIT) if node.texture else node.cell_size()
 	_overlay.draw_rect(Rect2(node.position, size), Color(1, 0.85, 0.3, 0.9), false, 3.0)
 	if selected_cat >= 0 and _cat_nodes.has(selected_cat):
-		var p: Vector2 = _cat_nodes[selected_cat].position + Vector2(0, -22.0 * PIXEL_SCALE)
-		_overlay.draw_arc(p, 30.0 * PIXEL_SCALE, 0, TAU, 40, Color(1, 0.85, 0.3, 0.9), 2.0)
+		var p: Vector2 = _cat_nodes[selected_cat].position + Vector2(0, -22.0 * PIXEL_SCALE * CAT_SCALE)
+		_overlay.draw_arc(p, 34.0 * PIXEL_SCALE * CAT_SCALE, 0, TAU, 40, Color(1, 0.85, 0.3, 0.9), 2.0)
 
 # ---------------------------------------------------------------------- ui ----
 func _build_ui() -> void:

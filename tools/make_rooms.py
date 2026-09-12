@@ -26,6 +26,9 @@ BODY_FLOOR = 240                  # floor line inside body space
 BODY_DX, BODY_DY = 32, FLOOR_Y - BODY_FLOOR
 FRAME = "#3c434c"
 FRAME_LIGHT = "#677483"
+## Furniture is drawn smaller than the cats' own scale so that, with cats at
+## about a quarter of the room, a scratching post is still taller than a cat.
+PROP_SCALE = 0.7
 
 
 # --------------------------------------------------------------- helpers ----
@@ -71,6 +74,7 @@ def prop(name, x, ground=BODY_FLOOR, s=1.0, flip=False):
         inner = re.sub(r"<!--.*?-->", "", inner, flags=re.S).strip()
         _prop_cache[name] = (w, h, inner)
     w, h, inner = _prop_cache[name]
+    s *= PROP_SCALE
     ty = ground - (h - 12) * s
     if flip:
         t = f"translate({x + w * s:.1f},{ty:.1f}) scale({-s},{s})"

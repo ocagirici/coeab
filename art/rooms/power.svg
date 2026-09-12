@@ -69,7 +69,7 @@
 <path d="M 390 86 L 396 86 L 396 100 L 390 100 Z" fill="#acb3b9"/>
 <path d="M 260 140 C 290 140, 290 160, 320 160" fill="none" stroke="#3c434c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M 260 150 C 300 150, 300 200, 350 200 L 350 146" fill="none" stroke="#3c434c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-<g transform="translate(376,172.0) scale(0.85)">
+<g transform="translate(376,192.4) scale(0.595)">
 <ellipse cx="32" cy="75" rx="30" ry="11" fill="#000000" fill-opacity="0.2"/>
   <path d="M 12 8 C 0 30, 0 58, 12 80 L 52 80 C 64 58, 64 30, 52 8 Z" fill="#c9a16a"/>
   <path d="M 24 8 C 18 30, 18 58, 24 80" fill="none" stroke="#755d3d" stroke-width="1.5" stroke-opacity="0.4"/>

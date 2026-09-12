@@ -574,8 +574,8 @@ func tick(dt: float) -> void:
 			# look after themselves when nothing is asked of them
 			if p.needs["food"] < 30.0:
 				order_rest(p.id, "eat")
-			elif p.needs["sleep"] < 25.0:
-				order_rest(p.id, "sleep")
+			elif p.needs["sleep"] < 25.0 and (not _someone_asleep(p) or p.needs["sleep"] < 8.0):
+				order_rest(p.id, "sleep")     # take turns, so the shelter is never unattended
 			else:
 				var lonely := _loneliest_room()
 				if lonely >= 0:
@@ -595,6 +595,12 @@ func tick(dt: float) -> void:
 		avg /= living.size()
 		for p in people:
 			p.needs["morale"] = move_toward(p.needs["morale"], avg, 1.0 * dt)
+
+func _someone_asleep(except_p: PersonSim) -> bool:
+	for p in people:
+		if p != except_p and not p.idle() and p.job["kind"] == "sleep":
+			return true
+	return false
 
 ## The room whose cats most need a lap, if any cat is below 35 affection and
 ## nobody is already caring there.
