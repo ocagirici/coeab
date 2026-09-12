@@ -184,6 +184,7 @@ so `tools/sim_test.gd` runs it headless:
 
 ```
 godot --path . --headless -s res://tools/sim_test.gd
+godot --path . -s res://tools/click_test.gd      # clicks rooms and cats through the input pipeline
 ```
 
 **Loop.** The two protagonists, East and Bool, bring cats home from the ruins (Rescue),

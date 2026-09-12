@@ -8,4 +8,5 @@ script = ExtResource("1_catdemo")
 [node name="Background" type="ColorRect" parent="."]
 offset_right = 1152.0
 offset_bottom = 648.0
+mouse_filter = 2
 color = Color(0.078, 0.067, 0.059, 1)

@@ -182,7 +182,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_3: _set_speed(3)
 			KEY_R: _try(sim.send_rescue(_free_person()))
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		var local: Vector2 = event.position - ORIGIN
+		select_at(event.position)     # already in viewport (design) coordinates under stretch
+
+## Select the cat or room under a point in scene coordinates.
+func select_at(point: Vector2) -> void:
+	if true:
+		var local: Vector2 = point - ORIGIN
 		if local.x < 0 or local.x > PANEL_X - ORIGIN.x:
 			return
 		var best := -1
