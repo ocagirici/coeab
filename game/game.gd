@@ -10,6 +10,7 @@ const PIXEL_SCALE := 1.25
 const CAT_SCALE := 0.4
 const PERSON_SCALE := 0.7
 const ITEM_SCALE := 0.5
+const PERSON_SPEED := 140.0            # layout px per second
 const ORIGIN := Vector2(8, 40)
 const PANEL_X := 816.0
 const HOURS_PER_SECOND := 0.1          # 1x: a game day in four real minutes
@@ -32,7 +33,7 @@ var _room_nodes: Array[Room] = []
 var _room_labels: Array[Label] = []
 var _item_nodes: Dictionary = {}       # item id -> Prop
 var _cat_nodes: Dictionary = {}        # cat id -> Cat
-var _person_nodes: Array[Prop] = []
+var _person_nodes: Array[Person] = []
 
 var _hud: Label
 var _speed_buttons: Array[Button] = []
@@ -67,10 +68,10 @@ func _ready() -> void:
 		_rooms_layer.add_child(lab)
 		_room_labels.append(lab)
 	for p in sim.people:
-		var node := Prop.new()
-		node.kind = "person_east" if p.id == 0 else "person_bool"
+		var node := Person.new()
+		node.kind = "east" if p.id == 0 else "bool"
 		node.pixel_scale = PIXEL_SCALE * PERSON_SCALE
-		node.flip_h = true
+		node.facing_left = true
 		_actors_layer.add_child(node)
 		_person_nodes.append(node)
 	_build_ui()
@@ -116,9 +117,29 @@ func _move_actors(delta: float) -> void:
 	for p in sim.people:
 		var node := _person_nodes[p.id]
 		node.visible = not p.away and p.room >= 0
-		if node.visible:
+		if not node.visible:
+			node.set_meta("snap", true)     # reappear where the sim says, no stroll from the door
+		else:
 			var target := _room_nodes[p.room].floor_position(p.u)
-			node.position = node.position.lerp(target, k) if node.position.distance_to(target) < 400.0 else target
+			if node.get_meta("snap", true):
+				node.position = target
+				node.set_meta("snap", false)
+			var moving := node.position.distance_to(target) > 1.0
+			if moving:
+				node.facing_left = target.x < node.position.x
+				node.position = node.position.move_toward(target, PERSON_SPEED * delta)
+			node.state = "walk" if moving else _person_state(p)
+
+func _person_state(p: PersonSim) -> String:
+	if p.idle():
+		return "idle"
+	match p.job["kind"]:
+		"build": return "work"
+		"care", "pet": return "care"
+		"observe": return "observe"
+		"eat": return "eat"
+		"sleep": return "sleep"
+	return "idle"
 
 ## Waypoints for a walking cat: along the floor, and via the stairs column
 ## when it changes floors.
@@ -198,9 +219,6 @@ func _sync() -> void:
 		node.set_mood(c.display_mood())
 		node.play(c.display_action())
 		node.eye_scale = 1.6 if c.needs["safety"] < 40.0 else 1.0
-	for p in sim.people:
-		var node := _person_nodes[p.id]
-		node.modulate = Color(0.75, 0.75, 0.8) if not p.idle() and p.job["kind"] == "sleep" else Color.WHITE
 	_refresh_ui()
 	_overlay.queue_redraw()
 
@@ -296,6 +314,8 @@ func _set_speed(i: int) -> void:
 func _on_event(kind: String, data: Dictionary) -> void:
 	if kind in ["placed", "built", "rescued", "death"]:
 		_dirty = true
+	if kind == "rescued" and data.has("person"):
+		_person_nodes[data["person"].id].carry(data["cat"].cat_seed)
 	if kind == "death" and selected_cat == data["cat"].id:
 		selected_cat = -1
 		_dirty = true

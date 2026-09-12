@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Rig sprite: a little heart that floats up while a rescuer pets a cat. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="22" viewBox="0 0 24 22">
+  <path d="M 12 21 C 4 14, 0 10, 0 6 C 0 2, 3 0, 6 0 C 9 0, 11 2, 12 4 C 13 2, 15 0, 18 0 C 21 0, 24 2, 24 6 C 24 10, 20 14, 12 21 Z" fill="#d92644"/>
+  <ellipse cx="7" cy="5" rx="2.5" ry="1.6" fill="#ffffff" fill-opacity="0.45"/>
+</svg>

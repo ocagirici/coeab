@@ -258,6 +258,17 @@ it as the current scene (F6) and scroll with the wheel or arrow keys.
 `res://props/street_demo.tscn` is a wrecked street with cats hiding around the
 buildings; press **R** to rebuild everything and again to wreck it.
 `res://props/shelter_demo.tscn` stacks the room tiles into a cutaway base.
+`res://props/people_demo.tscn` shows East and Bool in every animation state.
+
+## East and Bool
+
+The rescuers are animated by `Person` (`res://props/person.gd`), a procedural
+rig over part SVGs that `tools/make_people.py` splits out of the two figure
+drawings into `res://art/props/people/`: legs pivot at the hips, arms at the
+shoulders, head at the neck. States: idle (breathing), walk, work (hammering),
+care (crouched cuddle with hearts), observe, eat, sleep (lying down, z's) and
+carry (a rescued cat in the arms, for a few seconds after a rescue). Edit a
+rescuer's drawing, re-run the script, and the rig picks it up.
 
 ## Rooms
 

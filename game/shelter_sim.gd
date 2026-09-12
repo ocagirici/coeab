@@ -332,7 +332,7 @@ func _finish_job(p: PersonSim) -> void:
 				rescued_count += 1
 				scrap += 5
 				p.cheer(8.0)
-				_say("rescued", "%s carried %s home from the ruins (%s, %s)." % [p.person_name, c.cat_name, c.coat.to_lower(), "kitten" if c.kitten else "adult"], {"cat": c})
+				_say("rescued", "%s carried %s home from the ruins (%s, %s)." % [p.person_name, c.cat_name, c.coat.to_lower(), "kitten" if c.kitten else "adult"], {"cat": c, "person": p})
 				_experience(c, "carrying")
 		"scavenge":
 			p.room = room_at(ENTRANCE)
