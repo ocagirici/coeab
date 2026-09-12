@@ -8,14 +8,19 @@ var needs: Dictionary = {}
 var job: Dictionary = {}        # {"kind", "hours_left", "hours_total", ...} or empty when idle
 var room := 0                   # where they are shown; -1 when out on the street
 var away := false
+## Where in the room they stand (0..1); home_u is their usual spot.
+var home_u := 0.8
+var u := 0.8
 
 const JOB_ENERGY := {           # energy spent per hour on the job
-	"rescue": 8.0, "scavenge": 7.0, "build": 8.0, "care": 3.0, "observe": 1.0, "eat": 0.0, "sleep": 0.0,
+	"rescue": 8.0, "scavenge": 7.0, "build": 8.0, "care": 3.0, "observe": 1.0, "pet": 1.0, "eat": 0.0, "sleep": 0.0,
 }
 
 func _init(new_id: int, name_value: String) -> void:
 	id = new_id
 	person_name = name_value
+	home_u = 0.76 if new_id == 0 else 0.92
+	u = home_u
 	needs = Needs.fresh(Needs.PERSON, 80.0)
 	needs["energy"] = 100.0
 

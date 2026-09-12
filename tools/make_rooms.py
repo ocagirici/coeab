@@ -28,7 +28,7 @@ FRAME = "#3c434c"
 FRAME_LIGHT = "#677483"
 ## Furniture is drawn smaller than the cats' own scale so that, with cats at
 ## about a quarter of the room, a scratching post is still taller than a cat.
-PROP_SCALE = 0.7
+PROP_SCALE = 0.5
 
 
 # --------------------------------------------------------------- helpers ----

@@ -31,9 +31,16 @@ var known: Dictionary = {}          # thing -> "loves" | "hates" | "fears"
 var experienced_today: Dictionary = {}
 
 var room := 0                       # index into ShelterSim.rooms
-var activity := ""                  # need being satisfied, "hide", or ""
+var activity := ""                  # need being satisfied, "walk", "hide", "social", or ""
 var activity_item: Dictionary = {}  # the placed item in use
 var activity_left := 0.0            # hours
+var activity_total := 0.0           # hours the current activity started with
+## Walking: where to, what to do on arrival.
+var target_room := -1
+var target_u := 0.5
+var walk_display := "walk"          # "run" for zoomies
+var pending_item: Dictionary = {}
+var pending_need := ""
 var observed_hours := 0.0           # > 0 while a rescuer is watching this cat
 var u := 0.5                        # where in the room it stands (0..1)
 
@@ -181,14 +188,25 @@ func display_mood() -> String:
 		return "angry" if needs["play"] < 25.0 else "sleepy"
 	return "calm"
 
+## 0 at the start of the current activity .. 1 at its end.
+func progress() -> float:
+	return 1.0 - clampf(activity_left / maxf(activity_total, 0.01), 0.0, 1.0)
+
 ## The Cat node's action for this activity.
 func display_action() -> String:
 	match activity:
+		"walk": return walk_display
 		"food": return "eat"
 		"water": return "eat"
 		"sleep": return "sleep"
 		"scratch": return "scratch"
-		"play": return "petme" if activity_item.get("kind", "") == "plant" else "walk"
+		"play":
+			var kind: String = activity_item.get("kind", "")
+			if kind == "plant":
+				return "petme"
+			if kind == "crate":
+				return "jump" if progress() < 0.3 else "sit"
+			return "jump" if progress() < 0.3 else ("run" if progress() < 0.6 else "walk")
 		"affection": return "petme"
 		"hygiene": return "sit"
 		"warmth": return "sit"

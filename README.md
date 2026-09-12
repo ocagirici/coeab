@@ -212,6 +212,11 @@ understood and shown on its card; while a rescuer is Observing it, every reactio
 is understood. Loved things lift mood, hated ones sink it, feared ones scare the
 cat into hiding.
 
+**Cats about the place.** Cats walk to whatever they use (via the stairs
+column between floors), wander into other rooms when content, get the zoomies
+when happy, jump into play, and go and ask whichever rescuer is home for a
+cuddle when they need affection. Pet on a cat's card sends a free rescuer over.
+
 **Rescuers' needs.** Food, sleep, energy and morale. Low needs make them slower,
 never dead; they eat and sleep on their own when idle, and pet lonely cats.
 

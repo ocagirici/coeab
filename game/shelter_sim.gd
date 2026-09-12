@@ -141,9 +141,9 @@ func sell_item(room_idx: int, item: Dictionary) -> void:
 		items.erase(item)
 		scrap += int(Catalog.item_cost(item["kind"], item["tier"]) / 2)
 		for c in cats:
-			if c.activity_item == item:
+			if c.activity_item == item or c.pending_item == item:
+				_release(c)
 				c.activity = ""
-				c.activity_item = {}
 
 func _place(room_idx: int, kind: String, tier: String) -> Dictionary:
 	var items: Array = rooms[room_idx]["items"]
@@ -265,7 +265,35 @@ func order_care(person_idx: int, room_idx: int) -> String:
 	if room_idx < 0 or not habitable(room_idx):
 		return "pick a room first"
 	p.room = room_idx
+	p.u = p.home_u
 	_start_job(p, {"kind": "care", "hours_left": CARE_HOURS, "hours_total": CARE_HOURS, "room": room_idx, "text": "caring"})
+	for c in cats:
+		if c.alive() and c.room == room_idx and c.activity in ["", "walk"]:
+			_release(c)
+			_walk(c, room_idx, clampf(p.u - 0.1, 0.1, 0.9))
+			c.pending_need = "affection"
+	return ""
+
+## One rescuer goes and pets one cat, wherever it is. Quick, and the cat loves it.
+func pet_cat(person_idx: int, cat_id: int) -> String:
+	if person_idx < 0 or person_idx >= people.size():
+		return "nobody is free"
+	var p := people[person_idx]
+	if not p.idle():
+		return "%s is busy" % p.person_name
+	var c := cat_by_id(cat_id)
+	if c == null or not c.alive():
+		return "no such cat"
+	if c.activity == "walk":
+		c.room = c.target_room
+		c.u = c.target_u
+	_release(c)
+	p.room = c.room
+	p.u = clampf(c.u + 0.12, 0.1, 0.95)
+	c.activity = "affection"
+	c.activity_total = 0.3
+	c.activity_left = 0.3
+	_start_job(p, {"kind": "pet", "hours_left": 0.3, "hours_total": 0.3, "cat": cat_id, "text": "petting " + c.cat_name})
 	return ""
 
 ## Sit with one cat for a while: anything it experiences meanwhile is understood.
@@ -326,6 +354,14 @@ func _finish_job(p: PersonSim) -> void:
 			_say("log", "%s spent an hour with %d cat%s." % [p.person_name, n, "" if n == 1 else "s"])
 		"observe":
 			pass
+		"pet":
+			var c := cat_by_id(job["cat"])
+			if c != null and c.alive():
+				c.satisfy("affection", 35.0)
+				c.satisfy("hygiene", 5.0)
+				_experience(c, "petting")
+				p.cheer(2.0)
+			p.u = p.home_u
 		"eat":
 			p.needs["food"] = 100.0
 		"sleep":
@@ -424,12 +460,14 @@ func _experience_room(room_idx: int, thing: String) -> void:
 			_experience(c, thing)
 
 func _hide(c: CatSim) -> void:
-	c.activity = "hide"
-	c.activity_left = 1.0
 	var spot := _find_item(c, "safety")
-	if not spot.is_empty():
-		_use(c, spot, "safety")
+	if spot.is_empty():
+		_release(c)
 		c.activity = "hide"
+		c.activity_total = 1.0
+		c.activity_left = 1.0
+		return
+	_use(c, spot, "safety")       # walks there, then curls up in it
 
 ## Best free item anywhere that serves `need`, weighted by tier and room bonus.
 func _find_item(c: CatSim, need: String) -> Dictionary:
@@ -452,25 +490,99 @@ func _find_item(c: CatSim, need: String) -> Dictionary:
 				v *= 0.3
 			if feel == "hates":
 				v *= 0.5
-			if c.feeling(item["kind"]) == "loves":
+			if feel == "loves":
 				v *= 1.4
 			if i != c.room:
-				v *= 0.9
+				v *= 0.85
 			if v > best_v:
 				best_v = v
 				best = item
 	return best
 
-func _use(c: CatSim, item: Dictionary, need: String) -> void:
+## Let go of whatever the cat holds or was heading for.
+func _release(c: CatSim) -> void:
 	if not c.activity_item.is_empty():
 		c.activity_item["busy"] = -1
+		c.activity_item = {}
+	if not c.pending_item.is_empty():
+		c.pending_item["busy"] = -1
+		c.pending_item = {}
+	c.pending_need = ""
+
+## Hours to walk between two spots, via the stairs column between floors.
+func travel_hours(room_a: int, room_b: int, u_a: float, u_b: float) -> float:
+	var ca: Vector2i = rooms[room_a]["cell"]
+	var cb: Vector2i = rooms[room_b]["cell"]
+	var cells := absi(ca.x - cb.x) + absi(ca.y - cb.y)
+	return 0.05 + 0.15 * cells + 0.1 * absf(u_a - u_b)
+
+func _walk(c: CatSim, room_idx: int, u: float, display := "walk") -> void:
+	c.activity = "walk"
+	c.walk_display = display
+	c.target_room = room_idx
+	c.target_u = clampf(u, 0.08, 0.92)
+	var t := travel_hours(c.room, room_idx, c.u, c.target_u)
+	c.activity_total = t
+	c.activity_left = t
+	c.activity_item = {}
+
+## Head for an item and use it on arrival (reserved meanwhile).
+func _use(c: CatSim, item: Dictionary, need: String) -> void:
+	_release(c)
+	item["busy"] = c.id
+	if item["room"] != c.room or absf(item["u"] - c.u) > 0.05:
+		_walk(c, item["room"], item["u"])
+		c.pending_item = item
+		c.pending_need = need
+	else:
+		_use_now(c, item, need)
+
+func _use_now(c: CatSim, item: Dictionary, need: String) -> void:
 	item["busy"] = c.id
 	c.activity_item = item
 	c.activity = need
-	c.activity_left = float(Catalog.ITEMS[item["kind"]]["hours"])
+	c.activity_total = float(Catalog.ITEMS[item["kind"]]["hours"])
+	c.activity_left = c.activity_total
 	c.room = item["room"]
 	c.u = item["u"]
 	_experience(c, item["kind"])
+
+func _person_home() -> PersonSim:
+	for p in people:
+		if not p.away and p.room >= 0 and habitable(p.room):
+			return p
+	return null
+
+func _person_in(room_idx: int) -> bool:
+	for p in people:
+		if not p.away and p.room == room_idx:
+			return true
+	return false
+
+func _random_room(except_idx: int) -> int:
+	var options: Array[int] = []
+	for i in rooms.size():
+		if i != except_idx and habitable(i):
+			options.append(i)
+	if options.is_empty():
+		return except_idx
+	return options[rng.randi_range(0, options.size() - 1)]
+
+func _arrive(c: CatSim) -> void:
+	c.room = c.target_room
+	c.u = c.target_u
+	c.activity = ""
+	if not c.pending_item.is_empty():
+		var item := c.pending_item
+		var need := c.pending_need
+		c.pending_item = {}
+		c.pending_need = ""
+		_use_now(c, item, need)
+	elif c.pending_need == "affection":
+		c.pending_need = ""
+		c.activity = "affection"
+		c.activity_total = 0.5
+		c.activity_left = 0.5
 
 func _tick_cat(c: CatSim, dt: float) -> void:
 	if not c.alive():
@@ -480,8 +592,7 @@ func _tick_cat(c: CatSim, dt: float) -> void:
 	if c.state == "dead":
 		deaths += 1
 		c.died_day = day
-		if not c.activity_item.is_empty():
-			c.activity_item["busy"] = -1
+		_release(c)
 		_say("death", "%s died of %s." % [c.cat_name, c.cause], {"cat": c})
 		for p in people:
 			p.cheer(-18.0)
@@ -496,10 +607,15 @@ func _tick_cat(c: CatSim, dt: float) -> void:
 			for p in people:
 				p.cheer(4.0)
 	c.observed_hours = maxf(0.0, c.observed_hours - dt)
+	if habitable(c.room):
+		c.satisfy("warmth", 0.6 * dt)      # indoors is warmer than the street
 	# activity in progress
 	if c.activity != "":
 		c.activity_left -= dt
 		if c.activity_left <= 0.0:
+			if c.activity == "walk":
+				_arrive(c)
+				return
 			if not c.activity_item.is_empty():
 				var item := c.activity_item
 				var mult := 0.5 if (c.state == "depressed" and c.activity in ["play", "scratch"]) else 1.0
@@ -508,12 +624,17 @@ func _tick_cat(c: CatSim, dt: float) -> void:
 				item["busy"] = -1
 			elif c.activity == "social":
 				c.satisfy("affection", 12.0)
+			elif c.activity == "affection":
+				# asked a rescuer for a cuddle; a rescuer in the room obliges
+				if _person_in(c.room):
+					c.satisfy("affection", 40.0)
+					_experience(c, "petting")
+				else:
+					c.satisfy("affection", 8.0)
 			c.activity_item = {}
 			c.activity = ""
 		return
 	# pick something to do: the most pressing need that something can actually serve
-	if habitable(c.room):
-		c.satisfy("warmth", 0.6 * dt)      # indoors is warmer than the street
 	for need in c.needs_by_urgency():
 		if c.needs[need] >= Needs.PRESSING:
 			break
@@ -521,14 +642,27 @@ func _tick_cat(c: CatSim, dt: float) -> void:
 		if not item.is_empty():
 			_use(c, item, need)
 			return
-		if need == "affection" and _cats_in(c.room) > 1 and c.feeling("other_cats") != "hates":
-			c.activity = "social"
-			c.activity_left = 0.5
-			_experience(c, "other_cats")
-			return
-	# nothing to do, or nothing serves it: wander a little
-	if rng.randf() < 0.3 * dt:
-		c.u = clampf(c.u + rng.randf_range(-0.2, 0.2), 0.1, 0.9)
+		if need == "affection":
+			var p := _person_home()
+			if p != null:
+				_walk(c, p.room, p.u - 0.1)
+				c.pending_need = "affection"
+				return
+			if _cats_in(c.room) > 1 and c.feeling("other_cats") != "hates":
+				c.activity = "social"
+				c.activity_total = 0.5
+				c.activity_left = 0.5
+				_experience(c, "other_cats")
+				return
+	# nothing pressing: wander, visit another room, or do zoomies when happy
+	if rng.randf() < 0.35 * dt:
+		var roll := rng.randf()
+		if c.mood > 75.0 and roll < 0.3:
+			_walk(c, c.room, 0.9 if c.u < 0.5 else 0.1, "run")
+		elif roll < 0.65:
+			_walk(c, _random_room(c.room), rng.randf_range(0.15, 0.85))
+		else:
+			_walk(c, c.room, rng.randf_range(0.15, 0.85))
 
 # ------------------------------------------------------------------- time ----
 ## Advance the world by `dt` game hours.

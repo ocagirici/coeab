@@ -7,6 +7,7 @@ func _init() -> void:
 	var ok := true
 	ok = _play_well() and ok
 	ok = _neglect() and ok
+	ok = _behaviour() and ok
 	print("SIM TEST ", "PASSED" if ok else "FAILED")
 	quit(0 if ok else 1)
 
@@ -91,4 +92,33 @@ func _neglect() -> bool:
 	print(sim2.summary())
 	ok = _check(c2.alive(), "a fed cat with nothing else stays alive") and ok
 	ok = _check(c2.state == "depressed", "...but gets depressed (state=%s)" % c2.state) and ok
+	return ok
+
+
+## Cats actually move around, ask for cuddles, and get the zoomies.
+func _behaviour() -> bool:
+	print("--- behaviour ---")
+	var sim := ShelterSim.new(4)
+	var ok := true
+	var dorm := sim.room_at(Vector2i(1, 1))
+	sim.build_room(Vector2i(3, 1), "kitchen")
+	_run(sim, 10.0)
+	sim.buy_item("bowl", "basic", sim.room_at(Vector2i(3, 1)))
+	sim.send_rescue(0)
+	_run(sim, 8.0)
+	var seen := {}
+	var rooms_visited := {}
+	var t := 0.0
+	while t < 72.0:
+		sim.tick(0.25)
+		t += 0.25
+		for c in sim.living_cats():
+			seen[c.display_action()] = true
+			rooms_visited[c.room] = true
+	print("  actions seen: ", ", ".join(seen.keys()))
+	ok = _check(seen.has("walk"), "cats walk") and ok
+	ok = _check(seen.has("petme"), "cats ask to be petted") and ok
+	ok = _check(seen.has("run") or seen.has("jump"), "cats run or jump") and ok
+	ok = _check(rooms_visited.size() >= 2, "cats visit more than one room (%d)" % rooms_visited.size()) and ok
+	ok = _check(sim.pet_cat(0, sim.cats[0].id) == "" or not sim.people[0].idle(), "Pet order is accepted") and ok
 	return ok

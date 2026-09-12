@@ -7,9 +7,9 @@ extends Node2D
 const PIXEL_SCALE := 1.25
 ## Cats, people and furniture relative to the rooms — Fallout Shelter keeps its
 ## people at about half the room height and the furniture in proportion.
-const CAT_SCALE := 0.55
-const PERSON_SCALE := 0.62
-const ITEM_SCALE := 0.7
+const CAT_SCALE := 0.4
+const PERSON_SCALE := 0.7
+const ITEM_SCALE := 0.5
 const ORIGIN := Vector2(8, 40)
 const PANEL_X := 816.0
 const HOURS_PER_SECOND := 0.1          # 1x: a game day in four real minutes
@@ -100,20 +100,52 @@ func _process(delta: float) -> void:
 			_toast.text = ""
 
 func _move_actors(delta: float) -> void:
-	var k := minf(1.0, delta * 4.0)
+	var k := minf(1.0, delta * 5.0)
 	for c in sim.cats:
 		if not _cat_nodes.has(c.id):
 			continue
 		var node: Cat = _cat_nodes[c.id]
-		var target := _room_nodes[c.room].floor_position(c.u)
-		node.facing_left = target.x < node.position.x - 2.0 if node.position.distance_to(target) > 6.0 else node.facing_left
-		node.position = node.position.lerp(target, k)
+		var target: Vector2
+		if c.activity == "walk" and c.target_room >= 0:
+			target = _along(_cat_path(c), c.progress())
+			if absf(target.x - node.position.x) > 0.5:
+				node.facing_left = target.x < node.position.x
+		else:
+			target = _room_nodes[c.room].floor_position(c.u)
+		node.position = node.position.lerp(target, k) if node.position.distance_to(target) < 300.0 else target
 	for p in sim.people:
 		var node := _person_nodes[p.id]
 		node.visible = not p.away and p.room >= 0
 		if node.visible:
-			var target := _room_nodes[p.room].floor_position(0.78 if p.id == 0 else 0.92)
+			var target := _room_nodes[p.room].floor_position(p.u)
 			node.position = node.position.lerp(target, k) if node.position.distance_to(target) < 400.0 else target
+
+## Waypoints for a walking cat: along the floor, and via the stairs column
+## when it changes floors.
+func _cat_path(c: CatSim) -> PackedVector2Array:
+	var a := _room_nodes[c.room].floor_position(c.u)
+	var b := _room_nodes[c.target_room].floor_position(c.target_u)
+	var ra: Vector2i = sim.rooms[c.room]["cell"]
+	var rb: Vector2i = sim.rooms[c.target_room]["cell"]
+	if ra.y == rb.y:
+		return PackedVector2Array([a, b])
+	var stairs_a := sim.room_at(Vector2i(ShelterSim.ENTRANCE.x, ra.y))
+	var stairs_b := sim.room_at(Vector2i(ShelterSim.ENTRANCE.x, rb.y))
+	var sa := _room_nodes[stairs_a].floor_position(0.5)
+	var sb := _room_nodes[stairs_b].floor_position(0.5)
+	return PackedVector2Array([a, Vector2(sa.x, a.y), Vector2(sb.x, b.y), b])
+
+func _along(path: PackedVector2Array, t: float) -> Vector2:
+	var total := 0.0
+	for i in range(1, path.size()):
+		total += path[i - 1].distance_to(path[i])
+	var d := total * clampf(t, 0.0, 1.0)
+	for i in range(1, path.size()):
+		var seg := path[i - 1].distance_to(path[i])
+		if d <= seg or i == path.size() - 1:
+			return path[i - 1].lerp(path[i], 0.0 if seg == 0.0 else clampf(d / seg, 0.0, 1.0))
+		d -= seg
+	return path[path.size() - 1]
 
 ## Mirror the sim into nodes: rooms, items, cats, people, and the UI values.
 func _sync() -> void:
@@ -180,7 +212,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_1: _set_speed(1)
 			KEY_2: _set_speed(2)
 			KEY_3: _set_speed(3)
-			KEY_R: _try(sim.send_rescue(_free_person()))
+			KEY_R: _try(sim.send_rescue(maxi(0, _free_person())))
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		select_at(event.position)     # already in viewport (design) coordinates under stretch
 
@@ -247,7 +279,7 @@ func _free_person() -> int:
 	for p in sim.people:
 		if p.idle():
 			return p.id
-	return 0
+	return -1
 
 func _try(result: String) -> void:
 	if result != "":
@@ -438,8 +470,12 @@ func _cat_panel(c: CatSim) -> void:
 	traits.text = "\n".join(lines)
 	traits.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_sel_box.add_child(traits)
+	var row := HBoxContainer.new()
+	_sel_box.add_child(row)
+	_button(row, "Pet", func(): _try(sim.pet_cat(_free_person(), c.id)))
+	_button(row, "Observe", func(): _try(sim.order_observe(_free_person(), c.id)))
 	var hint := Label.new()
-	hint.text = "Observe: a rescuer sits with the cat for 6h and understands everything it reacts to."
+	hint.text = "Pet: a free rescuer goes over for a cuddle. Observe: sits with the cat for 6h and understands everything it reacts to."
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hint.add_theme_font_size_override("font_size", 11)
 	hint.add_theme_color_override("font_color", Color(0.7, 0.68, 0.62))
